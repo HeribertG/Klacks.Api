@@ -1326,5 +1326,11 @@
       "cài đặt kết nối oauth"
     ],
     "status": "generated"
+  },
+  "ai-tool-connections": {
+    "synonyms": [
+      "công cụ ai"
+    ],
+    "status": "needs-review"
   }
 }

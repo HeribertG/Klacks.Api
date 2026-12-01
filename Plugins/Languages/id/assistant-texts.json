@@ -56,6 +56,6 @@
   "oauth.consent.deny": "Tolak",
   "oauth.consent.error.fieldsRequired": "Email dan kata sandi wajib diisi.",
   "oauth.consent.error.invalidCredentials": "Email atau kata sandi tidak valid.",
-  "oauth.consent.error.accountNotAllowed": "Akun ini tidak boleh menghubungkan alat eksternal. Diperlukan akun supervisor atau administrator.",
+  "oauth.consent.error.accountNotAllowed": "Akun ini tidak boleh menghubungkan alat eksternal. Hanya akun administrator yang boleh menghubungkan alat.",
   "oauth.consent.error.setupRequired": "Akun admin bawaan harus diganti dengan akun admin Anda sendiri sebelum alat eksternal dapat dihubungkan."
 }

@@ -32,6 +32,6 @@ public static class OAuthTrustMessages
 
     public static string NotTrustedDescription(string target)
     {
-        return $"Redirect target '{target}' is not trusted by this Klacks installation. An administrator can allow it in the OAuth connection settings.";
+        return $"Redirect target '{target}' is not trusted by this Klacks installation. An administrator can allow it in the settings card for AI tools.";
     }
 }

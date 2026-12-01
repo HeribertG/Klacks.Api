@@ -56,6 +56,6 @@
   "oauth.consent.deny": "Odmítnout",
   "oauth.consent.error.fieldsRequired": "E-mail a heslo jsou povinné.",
   "oauth.consent.error.invalidCredentials": "Neplatný e-mail nebo heslo.",
-  "oauth.consent.error.accountNotAllowed": "Tento účet nesmí připojovat externí nástroje. Je nutný účet supervizora nebo administrátora.",
+  "oauth.consent.error.accountNotAllowed": "Tento účet nesmí připojovat externí nástroje. Nástroj smí připojit jen účet administrátora.",
   "oauth.consent.error.setupRequired": "Předvolený administrátorský účet musí být před připojením externího nástroje nahrazen vaším vlastním administrátorským účtem."
 }

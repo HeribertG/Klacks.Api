@@ -56,6 +56,6 @@
   "oauth.consent.deny": "Respinge",
   "oauth.consent.error.fieldsRequired": "E-mailul și parola sunt obligatorii.",
   "oauth.consent.error.invalidCredentials": "E-mail sau parolă invalidă.",
-  "oauth.consent.error.accountNotAllowed": "Acest cont nu poate conecta instrumente externe. Este necesar un cont de supervizor sau de administrator.",
+  "oauth.consent.error.accountNotAllowed": "Acest cont nu poate conecta instrumente externe. Doar un cont de administrator poate conecta un instrument.",
   "oauth.consent.error.setupRequired": "Contul de administrator implicit trebuie înlocuit cu propriul tău cont de administrator înainte de a putea conecta un instrument extern."
 }

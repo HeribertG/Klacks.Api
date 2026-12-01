@@ -1528,5 +1528,11 @@
       "ai 도구 oauth 연결"
     ],
     "status": "generated"
+  },
+  "ai-tool-connections": {
+    "synonyms": [
+      "ai 도구"
+    ],
+    "status": "needs-review"
   }
 }

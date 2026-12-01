@@ -56,6 +56,6 @@
   "oauth.consent.deny": "拒否",
   "oauth.consent.error.fieldsRequired": "メールアドレスとパスワードは必須です。",
   "oauth.consent.error.invalidCredentials": "メールアドレスまたはパスワードが正しくありません。",
-  "oauth.consent.error.accountNotAllowed": "このアカウントは外部ツールを接続できません。スーパーバイザーまたは管理者アカウントが必要です。",
+  "oauth.consent.error.accountNotAllowed": "このアカウントは外部ツールを接続できません。管理者アカウントのみがツールを接続できます。",
   "oauth.consent.error.setupRequired": "外部ツールを接続する前に、初期設定の管理者アカウントを自分の管理者アカウントに置き換える必要があります。"
 }

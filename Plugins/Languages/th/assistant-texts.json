@@ -56,6 +56,6 @@
   "oauth.consent.deny": "ปฏิเสธ",
   "oauth.consent.error.fieldsRequired": "ต้องระบุอีเมลและรหัสผ่าน",
   "oauth.consent.error.invalidCredentials": "อีเมลหรือรหัสผ่านไม่ถูกต้อง",
-  "oauth.consent.error.accountNotAllowed": "บัญชีนี้ไม่สามารถเชื่อมต่อเครื่องมือภายนอกได้ ต้องใช้บัญชีหัวหน้างานหรือผู้ดูแลระบบ",
+  "oauth.consent.error.accountNotAllowed": "บัญชีนี้ไม่สามารถเชื่อมต่อเครื่องมือภายนอกได้ เฉพาะบัญชีผู้ดูแลระบบเท่านั้นที่เชื่อมต่อเครื่องมือได้",
   "oauth.consent.error.setupRequired": "ต้องแทนที่บัญชีผู้ดูแลระบบเริ่มต้นด้วยบัญชีผู้ดูแลระบบของคุณเองก่อนจึงจะเชื่อมต่อเครื่องมือภายนอกได้"
 }

@@ -49,7 +49,7 @@ public static class OAuthConstants
     public const string InvalidCredentialsDescription = "Invalid email or password.";
 
     public const string AccountNotAllowedDescription =
-        "This account may not connect external applications. A supervisor or administrator account is required.";
+        "This account may not connect external applications. Only an administrator account may connect them.";
 
     public const string ParameterClientId = "client_id";
 

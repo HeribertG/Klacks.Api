@@ -93,12 +93,19 @@ approvals on top; Admin adds the settings.
 ## Only Supervisor and Admin
 
 The following belong to Supervisor and Admin only, never to a planner account: changing Klacksy's
-autonomy level, recurring tasks, starting or approving multi-step plans, and creating
-personal access tokens in the token settings or through Klacksy. A planner may still look at the
+autonomy level, recurring tasks and starting or approving multi-step plans. A planner may still look at the
 multi-step plans of their own account and abort one that is still running.
+
 The inbox (received e-mails) is also for Supervisor and Admin only; deleting e-mails for good, mail
 folders and spam rules are for the Admin alone. Proactive governance is Admin-only, and the messaging
 page needs Supervisor or Admin and an active messaging add-on.
+
+## Only Admin: AI tools and access tokens
+
+Connecting an external AI tool (Claude, ChatGPT, Claude Code and others) and creating personal access tokens
+are Admin only (owner decision 2026-11-22), on the sign-in page, in the settings card (de: "KI-Werkzeuge", en: "AI tools") and through Klacksy. Reason: a connected tool sends personnel data to its provider,
+a data-flow decision of the responsible person. A Supervisor or planner who tries to connect a tool is
+refused; tokens a Supervisor held before no longer work.
 
 ## Placeholders and provisional shifts
 
@@ -138,9 +145,9 @@ its own rights, or delete itself.
 ## Personal access tokens
 
 A token lets an external program sign in to Klacks on the user's behalf — for connecting other AI
-tools, for instance. It is shown **once, in plain text, at creation** and cannot be retrieved
-afterwards; it can only be revoked and replaced. A token carries the rights of the account that
-created it.
+tools, for instance. Only an Admin can have working tokens. It is shown **once, in plain text, at
+creation** and cannot be retrieved afterwards; it can only be revoked and replaced. A token carries the
+rights of the account that created it (`explain_personal_access_tokens`, `explain_oauth_connections`).
 
 ## Related skills
 
@@ -148,6 +155,7 @@ created it.
 - `get_user_permissions` / `assign_user_permissions` — read and grant a level
 - `update_my_account` — one's own account
 - `create_personal_access_token` / `list_personal_access_tokens` / `revoke_personal_access_token`
+- `explain_oauth_connections` — connecting an AI tool, Admin only
 
 ## Trigger phrases
 

@@ -112,10 +112,10 @@ public static class OAuthConsentTexts
                 "E-mail ou mot de passe invalide.",
                 "E-mail o password non valide."),
             [ErrorAccountNotAllowed] = Texts(
-                "Dieses Konto darf keine externen Werkzeuge verbinden. Ein Supervisor- oder Administrator-Konto ist nötig.",
-                "This account may not connect external tools. A supervisor or administrator account is required.",
-                "Ce compte ne peut pas connecter d'outils externes. Un compte superviseur ou administrateur est nécessaire.",
-                "Questo account non può collegare strumenti esterni. Serve un account supervisore o amministratore."),
+                "Dieses Konto darf keine externen Werkzeuge verbinden. Nur ein Administrator-Konto darf ein Werkzeug verbinden.",
+                "This account may not connect external tools. Only an administrator account may connect a tool.",
+                "Ce compte ne peut pas connecter d'outils externes. Seul un compte administrateur peut connecter un outil.",
+                "Questo account non può collegare strumenti esterni. Solo un account amministratore può collegare uno strumento."),
             [ErrorSetupRequired] = Texts(
                 "Das vorgegebene Admin-Konto muss durch dein eigenes Admin-Konto ersetzt werden, bevor ein externes Werkzeug verbunden werden kann.",
                 "The seeded admin account must be replaced with your own admin account before an external tool can be connected.",

@@ -3,8 +3,9 @@
 /// <summary>
 /// Manages the personal access tokens of the authenticated user. Deliberately restricted to
 /// the JWT bearer scheme so that a personal access token can never manage tokens itself. Minting needs
-/// CanManageAccessTokens (Supervisor, Admin); listing and revoking one's own tokens stays open, so an account
+/// CanManageAccessTokens (Admin only); listing and revoking one's own tokens stays open, so an account
 /// that was downgraded or still holds older tokens can clean them up (such tokens are refused at sign-in anyway).
+/// The MCP endpoint address shown in the AI tools settings card needs CanManageAccessTokens as well.
 /// </summary>
 
 using System.Security.Claims;
@@ -64,6 +65,15 @@ public class PersonalAccessTokensController : ControllerBase
         var tokens = await _mediator.Send(new GetPersonalAccessTokensQuery(userId));
 
         return Ok(tokens);
+    }
+
+    [HttpGet("mcp-endpoint")]
+    [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Policy = AuthorizationPolicies.RequireAccessTokenManagement)]
+    public async Task<ActionResult<McpEndpointResource>> GetMcpEndpoint()
+    {
+        var endpoint = await _mediator.Send(new GetMcpEndpointQuery());
+
+        return Ok(endpoint);
     }
 
     [BlockedOnPlayground]

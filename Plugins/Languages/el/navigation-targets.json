@@ -1336,5 +1336,11 @@
       "διαχείριση συνδέσεων oauth"
     ],
     "status": "generated"
+  },
+  "ai-tool-connections": {
+    "synonyms": [
+      "εργαλεία ai"
+    ],
+    "status": "needs-review"
   }
 }

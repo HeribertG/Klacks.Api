@@ -801,8 +801,8 @@
       "hash": "92D6511A0298DB81AE980F9A6E43BD720997E26096CE45E2613E374E8253CA96"
     },
     "explain_oauth_connections": {
-      "version": 1,
-      "hash": "987F7464BA23F4AFE17F693A6FE404B3A1B21FD6AF419F1FE2DBA76649A97465"
+      "version": 2,
+      "hash": "23CAE210B1EFF3AE5580A5973383631897198927815962B1B9855F8D8D296B4D"
     },
     "explain_office_pc_installation": {
       "version": 2,
@@ -1549,8 +1549,8 @@
       "hash": "5A3CFF0BC8ED23CED260D4F74B3E0CA5391FEEAB18A94E627058D4E80C60D5AF"
     },
     "navigate_to": {
-      "version": 34,
-      "hash": "E77541601362CEEE7E343CA290FBB385EB86EE7FF29869B5F25F04C7630C26BF"
+      "version": 35,
+      "hash": "A8482A678E20A3568D8FDFC5D1A4E0F23977C3FAEFA178CC1223806C79DB7295"
     },
     "open_absence_calendar_pdf_export": {
       "version": 4,

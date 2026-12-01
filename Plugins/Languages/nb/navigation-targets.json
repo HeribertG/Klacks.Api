@@ -1452,5 +1452,11 @@
       "tilkoblinger for ki-verktøy"
     ],
     "status": "generated"
+  },
+  "ai-tool-connections": {
+    "synonyms": [
+      "ki-verktøy"
+    ],
+    "status": "needs-review"
   }
 }

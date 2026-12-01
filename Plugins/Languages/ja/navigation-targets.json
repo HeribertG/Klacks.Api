@@ -1487,5 +1487,11 @@
       "oauth接続設定"
     ],
     "status": "generated"
+  },
+  "ai-tool-connections": {
+    "synonyms": [
+      "aiツール"
+    ],
+    "status": "needs-review"
   }
 }

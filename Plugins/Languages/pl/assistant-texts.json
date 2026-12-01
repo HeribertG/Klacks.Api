@@ -56,6 +56,6 @@
   "oauth.consent.deny": "Odrzuć",
   "oauth.consent.error.fieldsRequired": "Adres e-mail i hasło są wymagane.",
   "oauth.consent.error.invalidCredentials": "Nieprawidłowy adres e-mail lub hasło.",
-  "oauth.consent.error.accountNotAllowed": "To konto nie może łączyć zewnętrznych narzędzi. Wymagane jest konto Supervisor lub administratora.",
+  "oauth.consent.error.accountNotAllowed": "To konto nie może łączyć zewnętrznych narzędzi. Narzędzie może połączyć tylko konto administratora.",
   "oauth.consent.error.setupRequired": "Domyślne konto administratora musi zostać zastąpione Twoim własnym kontem administratora, zanim będzie można połączyć zewnętrzne narzędzie."
 }

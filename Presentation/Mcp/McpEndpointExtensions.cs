@@ -48,7 +48,7 @@ public static class McpEndpointExtensions
                 var baseUrl = publicEndpoint.Value.NormalizedPublicBaseUrl;
                 options.ResourceMetadata = new ProtectedResourceMetadata
                 {
-                    Resource = baseUrl + McpServerConstants.RoutePattern,
+                    Resource = publicEndpoint.Value.McpEndpointUrl,
                     AuthorizationServers = { baseUrl },
                     ScopesSupported = { OAuthConstants.McpToolsScope, OAuthConstants.McpToolsReadScope }
                 };

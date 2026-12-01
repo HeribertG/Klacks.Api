@@ -52,8 +52,10 @@ public static class Permissions
 
     /// <summary>
     /// Mints and revokes personal access tokens, the credential external MCP clients authenticate
-    /// with. Deliberately outside the Planer floor: a long-lived credential is a security boundary of
-    /// its own, independent of scheduling rights.
+    /// with, and connects external AI tools through the OAuth sign-in page. Admin only (owner decision
+    /// 2026-11-22): connecting an external tool sends personnel data to a cloud provider, a data-flow
+    /// decision of the responsible person. Kept as its own narrow right, so it can be re-opened to another
+    /// role without touching its call sites.
     /// </summary>
     public const string CanManageAccessTokens = "CanManageAccessTokens";
 
@@ -82,6 +84,8 @@ public static class Permissions
     /// hours, individual periods, countries and states, whose generic CRUD Post/Put overrides demand Roles.Admin.
     /// The one exception in the group structure (owner decision 2026-11-08): the supervisor creates subgroups and
     /// changes name, description and validity of the groups below the roots of the visible subtree (CanEditSubgroups).
+    /// Personal access tokens and connecting external AI tools (CanManageAccessTokens) are Admin only since the owner
+    /// decision of 2026-11-22.
     /// </summary>
     /// <param name="role">The role name, typically one role claim of the caller</param>
     public static IReadOnlyList<string> GetPermissionsForRole(string role)
@@ -107,7 +111,7 @@ public static class Permissions
                 CanViewShifts, CanCreateShifts, CanEditShifts, CanDeleteShifts,
                 CanViewSchedule, CanEditSchedule, CanPlan,
                 CanUseAssistant, CanEditClientNotes,
-                CanManageAutomation, CanManageAccessTokens
+                CanManageAutomation
             },
             // Also the fallback for any unrecognised role string, deliberately: an unknown role gets
             // the same Planer floor as a caller without any role at all, so a future or misspelled

@@ -56,6 +56,6 @@
   "oauth.consent.deny": "Từ chối",
   "oauth.consent.error.fieldsRequired": "Cần có email và mật khẩu.",
   "oauth.consent.error.invalidCredentials": "Email hoặc mật khẩu không hợp lệ.",
-  "oauth.consent.error.accountNotAllowed": "Tài khoản này không được kết nối công cụ bên ngoài. Cần tài khoản giám sát viên hoặc quản trị viên.",
+  "oauth.consent.error.accountNotAllowed": "Tài khoản này không được kết nối công cụ bên ngoài. Chỉ tài khoản quản trị viên mới được kết nối công cụ.",
   "oauth.consent.error.setupRequired": "Tài khoản quản trị mặc định phải được thay bằng tài khoản quản trị của chính bạn trước khi có thể kết nối công cụ bên ngoài."
 }

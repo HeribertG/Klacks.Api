@@ -1503,5 +1503,11 @@
       "oauth连接管理"
     ],
     "status": "generated"
+  },
+  "ai-tool-connections": {
+    "synonyms": [
+      "ai工具"
+    ],
+    "status": "needs-review"
   }
 }

@@ -5,8 +5,8 @@
 /// well-known PAT prefix via hash lookup, mirrors the login JWT claims for the token owner
 /// and throttles last-used tracking; all other tokens fall through to the JWT handler. The principal
 /// also carries the token id and its access mode (Read/Write), which the MCP surface enforces. A token only
-/// works while its owner holds CanManageAccessTokens, so tokens of planner accounts (manual, OAuth or older
-/// ones) are refused like an invalid token. A token issued through the OAuth server is refused as well while the
+/// works while its owner holds CanManageAccessTokens (Admin only), so tokens of every other account (manual, OAuth or
+/// older ones, Supervisor tokens included) are refused like an invalid token. A token issued through the OAuth server is refused as well while the
 /// OAuth connection mode is off.
 /// </summary>
 /// <param name="tokenRepository">Repository used for hash lookup and last-used updates</param>

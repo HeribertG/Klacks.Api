@@ -56,6 +56,6 @@
   "oauth.consent.deny": "דחה",
   "oauth.consent.error.fieldsRequired": "נדרשים אימייל וסיסמה.",
   "oauth.consent.error.invalidCredentials": "אימייל או סיסמה לא תקינים.",
-  "oauth.consent.error.accountNotAllowed": "חשבון זה אינו רשאי לחבר כלים חיצוניים. נדרש חשבון מפקח או מנהל.",
+  "oauth.consent.error.accountNotAllowed": "חשבון זה אינו רשאי לחבר כלים חיצוניים. רק חשבון מנהל רשאי לחבר כלי.",
   "oauth.consent.error.setupRequired": "יש להחליף את חשבון המנהל המובנה בחשבון המנהל שלך לפני חיבור כלי חיצוני."
 }

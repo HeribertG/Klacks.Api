@@ -1373,5 +1373,11 @@
       "koneksi oauth"
     ],
     "status": "generated"
+  },
+  "ai-tool-connections": {
+    "synonyms": [
+      "alat ai"
+    ],
+    "status": "needs-review"
   }
 }

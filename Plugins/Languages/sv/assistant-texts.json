@@ -56,6 +56,6 @@
   "oauth.consent.deny": "Avvisa",
   "oauth.consent.error.fieldsRequired": "E-post och lösenord krävs.",
   "oauth.consent.error.invalidCredentials": "Ogiltig e-post eller lösenord.",
-  "oauth.consent.error.accountNotAllowed": "Det här kontot får inte ansluta externa verktyg. Ett supervisor- eller administratörskonto krävs.",
+  "oauth.consent.error.accountNotAllowed": "Det här kontot får inte ansluta externa verktyg. Bara ett administratörskonto får ansluta ett verktyg.",
   "oauth.consent.error.setupRequired": "Standardadministratörskontot måste ersättas med ditt eget administratörskonto innan ett externt verktyg kan anslutas."
 }

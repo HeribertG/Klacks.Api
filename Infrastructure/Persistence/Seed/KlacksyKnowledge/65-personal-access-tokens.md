@@ -52,9 +52,20 @@ token can do.
 
 ## Who may have tokens
 
-Only Supervisor and Admin accounts can have working personal access tokens. A planner account (no
-role) cannot create one, cannot connect an external application such as an AI assistant through
-its sign-in page either, and any token it still holds is refused when used.
+Only Admin accounts can have working personal access tokens (owner decision 2026-11-22: connecting an
+external tool sends personnel data to its provider, a decision of the responsible person). A Supervisor
+or planner account cannot create one, cannot connect an external application such as an AI assistant
+through its sign-in page either, and any token it still holds is refused when used. Tokens a Supervisor
+created earlier stop working as soon as the installation runs a version with this rule; they are not
+deleted and expire on their own.
+
+## Where tokens are managed
+
+In Settings (Admin only), expert mode, section "System", card (de: "KI-Werkzeuge", en: "AI tools"; headline de: "KI-Werkzeuge verbinden", en: "Connect AI tools"): the tab (de: "Verbundene Werkzeuge", en: "Connected tools") lists the own tokens, creates a new
+one (its value is shown once with a copy button) and revokes one. Tokens an AI tool received through the
+sign-in page appear there too, named after the tool. The tab (de: "Verbinden", en: "Connect") shows the
+address to enter in the tool. Switching the sign-in page off in the tab (de: "Regeln", en: "Rules") stops only the tokens of
+tools connected through the sign-in page; tokens created by hand keep working.
 
 ## How long a token lasts
 

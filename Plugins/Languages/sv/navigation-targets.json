@@ -1454,5 +1454,11 @@
       "ai-verktygsanslutningar"
     ],
     "status": "generated"
+  },
+  "ai-tool-connections": {
+    "synonyms": [
+      "ai-verktyg"
+    ],
+    "status": "needs-review"
   }
 }

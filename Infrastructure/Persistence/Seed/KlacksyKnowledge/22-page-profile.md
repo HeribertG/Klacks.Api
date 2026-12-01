@@ -229,7 +229,7 @@ Riconoscimento Vocale") — prüft die Voraussetzungen für die Sprachsteuerung.
 - Eigenes Login-Konto anpassen (Anzeigename, Login-E-Mail, Benutzername) — Skill
   `update_my_account` (strikt self-scoped, DB-verifiziert; fremde Konten laufen über
   die Benutzerverwaltung)
-- Eigene API-Tokens verwalten — Skills `create_personal_access_token`,
+- Eigene API-Tokens verwalten (nur Admin, Karte "AI tools" in den Einstellungen) — Skills `create_personal_access_token`,
   `list_personal_access_tokens` (Prefix, Ablauf, letzte Nutzung) und
   `revoke_personal_access_token` (self-scoped, DB-verifiziert)
 - Passwort, Profilbild, Farbschema und Mikrofon-Test bedient der Benutzer direkt auf der

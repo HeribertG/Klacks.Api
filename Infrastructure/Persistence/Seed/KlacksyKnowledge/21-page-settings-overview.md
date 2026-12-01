@@ -183,7 +183,10 @@ mit — erwähne die Marker und Anker-IDs niemals im Text.
 12. **Plugins** (in allen Sprachen "Plugins"): `language-plugins` (Sprachpakete
     installieren/entfernen), `feature-plugins` (Feature-Plugins ein-/ausschalten).
 13. **System** (de: "System", en: "System", fr: "Système", it: "Sistema"):
-    `updates` (Software-Updates der Installation).
+    `updates` (Software-Updates der Installation) und die Karte (de: "KI-Werkzeuge", en: "AI tools";
+    Überschrift de: "KI-Werkzeuge verbinden", en: "Connect AI tools"): externe KI-Werkzeuge wie Claude oder ChatGPT über die MCP-Adresse anbinden, mit den Tabs
+    Verbinden (Adresse zum Kopieren), Verbundene Werkzeuge (Zugriffs-Token) und Regeln (Schalter der
+    Anmeldeseite). Nur Admin; Details siehe `explain_oauth_connections` und `explain_personal_access_tokens`.
 
 <!-- level:effects -->
 

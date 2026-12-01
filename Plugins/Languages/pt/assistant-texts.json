@@ -56,6 +56,6 @@
   "oauth.consent.deny": "Recusar",
   "oauth.consent.error.fieldsRequired": "O e-mail e a palavra-passe são obrigatórios.",
   "oauth.consent.error.invalidCredentials": "E-mail ou palavra-passe inválidos.",
-  "oauth.consent.error.accountNotAllowed": "Esta conta não pode ligar ferramentas externas. É necessária uma conta de supervisor ou administrador.",
+  "oauth.consent.error.accountNotAllowed": "Esta conta não pode ligar ferramentas externas. Só uma conta de administrador pode ligar uma ferramenta.",
   "oauth.consent.error.setupRequired": "A conta de administrador predefinida tem de ser substituída pela tua própria conta de administrador antes de ser possível ligar uma ferramenta externa."
 }

@@ -56,6 +56,6 @@
   "oauth.consent.deny": "拒絕",
   "oauth.consent.error.fieldsRequired": "必須填寫電子郵件和密碼。",
   "oauth.consent.error.invalidCredentials": "電子郵件或密碼無效。",
-  "oauth.consent.error.accountNotAllowed": "此帳戶不能連線外部工具。需要主管或管理員帳戶。",
+  "oauth.consent.error.accountNotAllowed": "此帳戶不能連線外部工具。只有管理員帳戶才能連線工具。",
   "oauth.consent.error.setupRequired": "連線外部工具之前，必須先將預設管理員帳戶替換為您自己的管理員帳戶。"
 }

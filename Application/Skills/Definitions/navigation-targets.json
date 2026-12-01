@@ -561,6 +561,38 @@
     "obsolete": false
   },
   {
+    "targetId": "ai-tool-connections",
+    "route": "/workplace/settings",
+    "labelKey": "settings.aiToolConnections",
+    "category": "settings.admin",
+    "requiredPermission": "Admin",
+    "sourceFile": "src/app/presentation/workplace/settings/settings-home/settings-home.component.html",
+    "lastScannedAt": "2026-11-22T12:55:40.555Z",
+    "synonyms": {
+      "de": [
+        "ki-werkzeuge",
+        "ki-werkzeuge verbinden",
+        "ki-werkzeug verbinden"
+      ],
+      "en": [
+        "ai tools",
+        "connect ai tools",
+        "connect an ai tool"
+      ],
+      "fr": [
+        "outils d'ia",
+        "outils ia"
+      ],
+      "it": [
+        "strumenti di ia",
+        "strumenti ia",
+        "collegare strumenti ia"
+      ]
+    },
+    "synonymStatus": "needs-review",
+    "obsolete": false
+  },
+  {
     "targetId": "assistant-learning",
     "route": "/workplace/settings",
     "labelKey": "settings.assistantLearning",
@@ -4313,8 +4345,8 @@
     "labelKey": "settings.oauthConnections",
     "category": "settings.admin",
     "requiredPermission": "Admin",
-    "sourceFile": "src/app/presentation/workplace/settings/settings-home/settings-home.component.html",
-    "lastScannedAt": "2026-11-15T02:13:22.476Z",
+    "sourceFile": "src/app/presentation/workplace/settings/ai-tool-connections/ai-tool-connections.component.html",
+    "lastScannedAt": "2026-11-22T12:55:40.555Z",
     "synonyms": {
       "de": [
         "oauth-verbindungen",
@@ -4991,9 +5023,9 @@
     "route": "/workplace/settings",
     "labelKey": "settings.personalAccessTokens",
     "category": "settings.admin",
-    "requiredPermission": "CanViewSettings",
-    "sourceFile": "src/app/presentation/workplace/settings/settings-home/settings-home.component.html",
-    "lastScannedAt": "2026-09-12T11:33:05.360Z",
+    "requiredPermission": "Admin",
+    "sourceFile": "src/app/presentation/workplace/settings/ai-tool-connections/ai-tool-connections.component.html",
+    "lastScannedAt": "2026-11-22T12:55:40.555Z",
     "synonyms": {
       "de": [
         "personal access tokens",

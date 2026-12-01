@@ -1361,5 +1361,11 @@
       "połączenia oauth"
     ],
     "status": "generated"
+  },
+  "ai-tool-connections": {
+    "synonyms": [
+      "narzędzia ai"
+    ],
+    "status": "needs-review"
   }
 }

@@ -4,6 +4,8 @@
 /// Constants for the MCP (Model Context Protocol) endpoint: server identity, route and client instructions.
 /// </summary>
 
+using Klacks.Api.Application.Configuration;
+
 namespace Klacks.Api.Presentation.Mcp;
 
 public static class McpServerConstants
@@ -11,7 +13,7 @@ public static class McpServerConstants
     public const string ServerName = "klacks-mcp";
     public const string ServerTitle = "Klacks MCP Server";
     public const string ServerVersion = "1.0.0";
-    public const string RoutePattern = "/mcp";
+    public const string RoutePattern = McpPublicEndpointOptions.RoutePattern;
     public const string DocsResourceUriPrefix = "klacks://docs/";
     public const string MarkdownMimeType = "text/markdown";
 

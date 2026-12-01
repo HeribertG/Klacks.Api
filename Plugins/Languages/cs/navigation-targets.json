@@ -1376,5 +1376,11 @@
       "připojení nástrojů ai"
     ],
     "status": "generated"
+  },
+  "ai-tool-connections": {
+    "synonyms": [
+      "nástroje ai"
+    ],
+    "status": "needs-review"
   }
 }

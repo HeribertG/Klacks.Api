@@ -18,7 +18,7 @@ public static class AuthorizationPolicies
     public const string RequireAutomationManagement = "RequireAutomationManagement";
 
     /// <summary>
-    /// Requires <see cref="Permissions.CanManageAccessTokens"/>: minting a personal access token.
+    /// Requires <see cref="Permissions.CanManageAccessTokens"/>: minting a personal access token and reading the MCP endpoint address for the AI tools settings card.
     /// </summary>
     public const string RequireAccessTokenManagement = "RequireAccessTokenManagement";
 

@@ -56,6 +56,6 @@
   "oauth.consent.deny": "Tolak",
   "oauth.consent.error.fieldsRequired": "E-mel dan kata laluan diperlukan.",
   "oauth.consent.error.invalidCredentials": "E-mel atau kata laluan tidak sah.",
-  "oauth.consent.error.accountNotAllowed": "Akaun ini tidak dibenarkan menyambung alat luaran. Akaun penyelia atau pentadbir diperlukan.",
+  "oauth.consent.error.accountNotAllowed": "Akaun ini tidak dibenarkan menyambung alat luaran. Hanya akaun pentadbir yang boleh menyambungkan alat.",
   "oauth.consent.error.setupRequired": "Akaun pentadbir lalai mesti digantikan dengan akaun pentadbir anda sendiri sebelum alat luaran boleh disambungkan."
 }

@@ -56,6 +56,6 @@
   "oauth.consent.deny": "Avslå",
   "oauth.consent.error.fieldsRequired": "E-post og passord er påkrevd.",
   "oauth.consent.error.invalidCredentials": "Ugyldig e-post eller passord.",
-  "oauth.consent.error.accountNotAllowed": "Denne kontoen kan ikke koble til eksterne verktøy. En supervisor- eller administratorkonto kreves.",
+  "oauth.consent.error.accountNotAllowed": "Denne kontoen kan ikke koble til eksterne verktøy. Bare en administratorkonto kan koble til et verktøy.",
   "oauth.consent.error.setupRequired": "Standardadministratorkontoen må erstattes med din egen administratorkonto før et eksternt verktøy kan kobles til."
 }

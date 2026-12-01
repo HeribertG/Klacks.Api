@@ -1439,5 +1439,11 @@
       "oauth-yhteyksien hallinta"
     ],
     "status": "generated"
+  },
+  "ai-tool-connections": {
+    "synonyms": [
+      "tekoälytyökalut"
+    ],
+    "status": "needs-review"
   }
 }

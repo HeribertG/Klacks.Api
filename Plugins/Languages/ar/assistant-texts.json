@@ -56,6 +56,6 @@
   "oauth.consent.deny": "رفض",
   "oauth.consent.error.fieldsRequired": "البريد الإلكتروني وكلمة المرور مطلوبان.",
   "oauth.consent.error.invalidCredentials": "البريد الإلكتروني أو كلمة المرور غير صالحة.",
-  "oauth.consent.error.accountNotAllowed": "لا يجوز لهذا الحساب ربط أدوات خارجية. يلزم حساب مشرف أو مسؤول.",
+  "oauth.consent.error.accountNotAllowed": "لا يجوز لهذا الحساب ربط أدوات خارجية. لا يجوز الربط إلا بحساب مسؤول.",
   "oauth.consent.error.setupRequired": "يجب استبدال حساب المسؤول الافتراضي بحساب المسؤول الخاص بك قبل ربط أداة خارجية."
 }

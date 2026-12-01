@@ -56,6 +56,6 @@
   "oauth.consent.deny": "Weigeren",
   "oauth.consent.error.fieldsRequired": "E-mail en wachtwoord zijn verplicht.",
   "oauth.consent.error.invalidCredentials": "Ongeldig e-mailadres of wachtwoord.",
-  "oauth.consent.error.accountNotAllowed": "Dit account mag geen externe hulpmiddelen koppelen. Een supervisor- of beheerdersaccount is vereist.",
+  "oauth.consent.error.accountNotAllowed": "Dit account mag geen externe hulpmiddelen verbinden. Alleen een beheerdersaccount mag een hulpmiddel verbinden.",
   "oauth.consent.error.setupRequired": "Het standaard beheerdersaccount moet worden vervangen door uw eigen beheerdersaccount voordat een extern hulpmiddel kan worden gekoppeld."
 }

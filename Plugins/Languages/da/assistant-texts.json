@@ -56,6 +56,6 @@
   "oauth.consent.deny": "Afvis",
   "oauth.consent.error.fieldsRequired": "E-mail og adgangskode er påkrævet.",
   "oauth.consent.error.invalidCredentials": "Ugyldig e-mail eller adgangskode.",
-  "oauth.consent.error.accountNotAllowed": "Denne konto må ikke tilslutte eksterne værktøjer. Der kræves en supervisor- eller administratorkonto.",
+  "oauth.consent.error.accountNotAllowed": "Denne konto må ikke tilslutte eksterne værktøjer. Kun en administratorkonto må tilslutte et værktøj.",
   "oauth.consent.error.setupRequired": "Standardadministratorkontoen skal erstattes af din egen administratorkonto, før et eksternt værktøj kan tilsluttes."
 }

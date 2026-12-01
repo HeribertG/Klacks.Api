@@ -7,7 +7,7 @@
 /// and the code binds read access unless the user chose write and the installation allows it.
 /// Refuses the seeded admin account while its own-admin setup gate is active, so no MCP token can be
 /// minted for the publicly known seed credentials before setup, and refuses accounts without
-/// CanManageAccessTokens (planners), because the code is exchanged for a personal access token. A directory sign-in
+/// CanManageAccessTokens (every account without the Admin role), because the code is exchanged for a personal access token. A directory sign-in
 /// whose account was not granted access is refused as account-not-allowed.
 /// </summary>
 /// <param name="request">Contains the user credentials and the validated OAuth request parameters</param>

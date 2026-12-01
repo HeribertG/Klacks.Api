@@ -1399,5 +1399,11 @@
       "اتصالات oauth للذكاء الاصطناعي"
     ],
     "status": "generated"
+  },
+  "ai-tool-connections": {
+    "synonyms": [
+      "أدوات الذكاء الاصطناعي"
+    ],
+    "status": "needs-review"
   }
 }

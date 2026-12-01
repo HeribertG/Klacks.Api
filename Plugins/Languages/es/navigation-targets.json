@@ -1337,5 +1337,11 @@
       "oauth de herramientas de ia"
     ],
     "status": "generated"
+  },
+  "ai-tool-connections": {
+    "synonyms": [
+      "herramientas de ia"
+    ],
+    "status": "needs-review"
   }
 }

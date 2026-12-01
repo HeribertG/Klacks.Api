@@ -56,6 +56,6 @@
   "oauth.consent.deny": "Rechazar",
   "oauth.consent.error.fieldsRequired": "El correo electrónico y la contraseña son obligatorios.",
   "oauth.consent.error.invalidCredentials": "Correo electrónico o contraseña no válidos.",
-  "oauth.consent.error.accountNotAllowed": "Esta cuenta no puede conectar herramientas externas. Se necesita una cuenta de supervisor o administrador.",
+  "oauth.consent.error.accountNotAllowed": "Esta cuenta no puede conectar herramientas externas. Solo una cuenta de administrador puede conectar una herramienta.",
   "oauth.consent.error.setupRequired": "La cuenta de administrador predeterminada debe sustituirse por tu propia cuenta de administrador antes de poder conectar una herramienta externa."
 }

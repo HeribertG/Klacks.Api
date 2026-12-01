@@ -1520,5 +1520,11 @@
       "oauth 授權連線"
     ],
     "status": "generated"
+  },
+  "ai-tool-connections": {
+    "synonyms": [
+      "ai 工具"
+    ],
+    "status": "needs-review"
   }
 }

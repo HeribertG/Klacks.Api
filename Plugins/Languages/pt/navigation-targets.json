@@ -1312,5 +1312,11 @@
       "conexões oauth"
     ],
     "status": "generated"
+  },
+  "ai-tool-connections": {
+    "synonyms": [
+      "ferramentas de ia"
+    ],
+    "status": "needs-review"
   }
 }
