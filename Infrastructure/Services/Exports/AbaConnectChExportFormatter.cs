@@ -2,8 +2,8 @@
 
 /// <summary>
 /// Formats employee-centric payroll data as an Abacus AbaConnect "LOHN FlatPreEntry" XML import
-/// (one &lt;PreEntry&gt; element per work/surcharge/absence row, wrapped in the standard AbaConnect
-/// container/task/transaction envelope). Populated fields: EmployeeNumber, PeriodDate, PeriodNumber,
+/// (one &lt;PreEntry&gt; element per work/surcharge/absence row, each in its own numbered &lt;Transaction&gt;
+/// inside the standard AbaConnect container/task envelope). Populated fields: EmployeeNumber, PeriodDate, PeriodNumber,
 /// PayrollType, Amount.
 /// </summary>
 /// <remarks>
@@ -16,9 +16,11 @@
 /// decimals) that the doc pairs with PeriodDate to identify the payroll period; no explicit value range
 /// is stated, but a 2-digit field alongside a period date strongly implies the calendar month, so it is
 /// derived as entry.Date.Month rather than left blank. The doc's own example shows only an empty &lt;PreEntry mode='SAVE'&gt; skeleton
-/// with no populated multi-row sample, so the repetition pattern for several rows is an assumption made
-/// here: one &lt;Task&gt;/&lt;Transaction&gt; per export, with one repeated &lt;PreEntry&gt; element per
-/// row (rather than one &lt;Task&gt; per row). The &lt;Parameter&gt; block's Mandant (tenant number)
+/// with no populated multi-row sample. The repetition pattern for several rows follows the vendor's sample import
+/// files (MinimalAbaConnectXmls.zip on downloads.abacus.ch; the payroll pre-entry sample with several rows is
+/// ac_import_lohn_PreEntry_2007_10.xml): one &lt;Task&gt; per export and one &lt;Transaction id="n"&gt; per row, each
+/// holding a single &lt;PreEntry&gt;, with n counting the written rows from 1. This matches the samples' structure;
+/// it has not been verified by an import into Abacus. The &lt;Parameter&gt; block's Mandant (tenant number)
 /// element from the doc's example is omitted because PayrollExportGroupConfig has no field for it yet.
 /// Per the doc, the XML decimal separator must be a dot (W3C XML standard), so Amount uses
 /// InvariantCulture, unlike the comma-separated DatevLug formatter.
@@ -57,6 +59,7 @@ public class AbaConnectChExportFormatter : IPayrollExportFormatter
     private const string MapIdElement = "MapId";
     private const string VersionElement = "Version";
     private const string TransactionElement = "Transaction";
+    private const string TransactionIdAttribute = "id";
     private const string PreEntryElement = "PreEntry";
     private const string PreEntryModeAttribute = "mode";
     private const string PreEntryModeSave = "SAVE";
@@ -181,7 +184,10 @@ public class AbaConnectChExportFormatter : IPayrollExportFormatter
 
     private static XDocument BuildDocument(List<XElement> preEntries)
     {
-        var transaction = new XElement(TransactionElement, preEntries);
+        var transactions = preEntries.Select((preEntry, index) => new XElement(
+            TransactionElement,
+            new XAttribute(TransactionIdAttribute, (index + 1).ToString(CultureInfo.InvariantCulture)),
+            preEntry));
 
         var task = new XElement(
             TaskElement,
@@ -191,7 +197,7 @@ public class AbaConnectChExportFormatter : IPayrollExportFormatter
                 new XElement(IdElement, IdValue),
                 new XElement(MapIdElement, MapIdValue),
                 new XElement(VersionElement, VersionValue)),
-            transaction);
+            transactions);
 
         var root = new XElement(
             RootElement,
