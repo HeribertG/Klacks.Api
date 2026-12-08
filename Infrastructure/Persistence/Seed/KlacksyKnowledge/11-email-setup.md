@@ -66,6 +66,14 @@ If a test fails, the error says which side to fix:
 Klacksy will not ask for the password on its own. It can be given in the conversation, or entered
 directly in the settings.
 
+## On the public demo (Playground) mail is switched off
+
+The public demo is shared by all visitors under one demo account, so it must not send mail or
+connect to a mail server a visitor enters. There the outgoing and incoming server settings cannot
+be saved, a schedule cannot be sent by email, and Klacksy does not open the mail server forms or
+the send dialog; each attempt is answered with the notice that the function is not available on
+the public Playground. In an own installation all of this works as described above.
+
 ## Related skills
 
 - `get_email_settings` / `update_email_settings` — the sending side

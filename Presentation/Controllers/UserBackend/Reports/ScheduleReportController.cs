@@ -3,6 +3,7 @@
 using Klacks.Api.Application.Commands.Reports;
 using Klacks.Api.Application.DTOs.Reports;
 using Klacks.Api.Infrastructure.Mediator;
+using Klacks.Api.Presentation.Filters;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Klacks.Api.Presentation.Controllers.UserBackend.Reports;
@@ -20,6 +21,7 @@ public class ScheduleReportController : BaseController
         _logger = logger;
     }
 
+    [BlockedOnPlayground]
     [HttpPost("send")]
     [RequestSizeLimit(MaxRequestSizeBytes)]
     [Consumes("multipart/form-data")]

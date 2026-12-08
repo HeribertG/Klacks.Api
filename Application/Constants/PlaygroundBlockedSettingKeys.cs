@@ -7,7 +7,8 @@ namespace Klacks.Api.Application.Constants;
 /// <summary>
 /// Setting keys that must not be written on the public Playground: the DeepL key, every STT and TTS provider key and
 /// the STT engine / TTS provider choice, the local voice address and its licence consent keys, plus the update channel and the pinned update version (the demo admin must not
-/// steer which release an updater would install), and the four OAuth connection settings (the demo admin must not change the trusted redirect list). Voice, output mode, thresholds, transcription model and all other settings
+/// steer which release an updater would install), and the four OAuth connection settings (the demo admin must not change the trusted redirect list), and the outgoing and incoming
+/// mail server settings (a visitor must not point the server at a mail host of their choice: sending and mailbox polling would then run from the operator's address). Voice, output mode, thresholds, transcription model and all other settings
 /// are deliberately not listed because the UI and the app write them in normal operation.
 /// </summary>
 public static class PlaygroundBlockedSettingKeys
@@ -34,6 +35,21 @@ public static class PlaygroundBlockedSettingKeys
         SettingKeys.OAuthAllowLoopback,
         SettingKeys.OAuthAllowWrite,
         SettingKeys.OAuthCustomRedirectTargets,
+        Settings.APP_OUTGOING_SERVER,
+        Settings.APP_OUTGOING_SERVER_PORT,
+        Settings.APP_OUTGOING_SERVER_USERNAME,
+        Settings.APP_OUTGOING_SERVER_PASSWORD,
+        Settings.APP_OUTGOING_SERVER_TIMEOUT,
+        Settings.APP_ENABLE_SSL,
+        Settings.APP_AUTHENTICATION_TYPE,
+        Settings.APP_REPLY_TO,
+        Settings.APP_INCOMING_SERVER,
+        Settings.APP_INCOMING_SERVER_PORT,
+        Settings.APP_INCOMING_SERVER_USERNAME,
+        Settings.APP_INCOMING_SERVER_PASSWORD,
+        Settings.APP_INCOMING_SERVER_SSL,
+        Settings.APP_INCOMING_SERVER_FOLDER,
+        Settings.APP_INCOMING_SERVER_POLL_INTERVAL,
     };
 
     public static bool IsBlocked(string? settingKey) => !string.IsNullOrEmpty(settingKey) && Keys.Contains(settingKey);

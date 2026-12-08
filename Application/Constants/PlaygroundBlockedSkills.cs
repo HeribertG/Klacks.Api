@@ -8,7 +8,8 @@ namespace Klacks.Api.Application.Constants;
 /// would hand one visitor's input to the next, and a skill that changes the assistant setup, the models and keys, the
 /// users or the installed plugins would let any visitor spend the operator's money or lock everybody out. The list
 /// mirrors the controllers that are already blocked on the Playground, which skills would otherwise bypass through the
-/// mediator. Readers whose writers are all listed stay open because they only return the seeded demo content. The
+/// mediator. The mail skills that lead to sending a schedule or to the mail server forms are listed as well, so the
+/// assistant says the function is switched off instead of opening a form whose save is refused. Readers whose writers are all listed stay open because they only return the seeded demo content. The
 /// business demo skills (employees, shifts, groups, absences ...) are deliberately not listed: the nightly reset wipes them.
 /// </summary>
 public static class PlaygroundBlockedSkills
@@ -19,6 +20,9 @@ public static class PlaygroundBlockedSkills
         "send_broadcast",
         "send_message",
         "translate_email",
+        "email_schedule_to_client",
+        "update_email_settings",
+        "update_imap_settings",
         "test_imap_connection",
         "test_smtp_connection",
         "update_openroute_settings",

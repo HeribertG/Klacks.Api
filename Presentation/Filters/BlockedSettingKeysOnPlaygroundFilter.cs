@@ -2,8 +2,8 @@
 
 /// <summary>
 /// Action filter behind BlockedSettingKeysOnPlayground: on the Playground instance a visitor is the shared demo admin
-/// and must not set the STT, TTS or DeepL keys and engines or the update channel and pinned version (the operator pays
-/// for them or carries the risk). The filter checks the key in the body and, because a write addresses the stored row by
+/// and must not set the STT, TTS or DeepL keys and engines, the update channel and pinned version or the outgoing and
+/// incoming mail server settings (the operator pays for them or carries the risk). The filter checks the key in the body and, because a write addresses the stored row by
 /// its id, also the key of the row stored under that id, so an update cannot hide a blocked key behind another Type. It
 /// answers HTTP 403 with errorCode PLAYGROUND_FEATURE_BLOCKED for such a key; all other settings (language, layout, voice,
 /// output mode ...) pass. With the Playground mode off it does nothing at all, not even a lookup.
