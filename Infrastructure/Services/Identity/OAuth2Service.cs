@@ -6,6 +6,7 @@ using System.Net.Security;
 using System.Text.Json;
 using System.Web;
 using Klacks.Api.Domain.Interfaces;
+using Klacks.Api.Domain.Logging;
 using Klacks.Api.Domain.Models.Authentification;
 using Klacks.Api.Infrastructure.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -99,7 +100,7 @@ public class OAuth2Service : IOAuth2Service
 
             if (!response.IsSuccessStatusCode)
             {
-                _logger.LogError("Token exchange failed: {StatusCode} - {Content}", response.StatusCode, content);
+                _logger.LogError("Token exchange failed: {StatusCode} - {ProviderError}", response.StatusCode, OAuth2ErrorBodySummary.Describe(content));
                 return null;
             }
 
@@ -139,26 +140,13 @@ public class OAuth2Service : IOAuth2Service
 
             if (!response.IsSuccessStatusCode)
             {
-                _logger.LogError("User info request failed: {StatusCode} - {Content}", response.StatusCode, content);
+                _logger.LogError("User info request failed: {StatusCode} - {ProviderError}", response.StatusCode, OAuth2ErrorBodySummary.Describe(content));
                 return null;
             }
 
-            var userInfo = JsonSerializer.Deserialize<JsonElement>(content);
+            var result = OAuth2UserInfoParser.Parse(JsonSerializer.Deserialize<JsonElement>(content));
 
-            _logger.LogInformation("[OAUTH2] Raw UserInfo response: {Content}", content);
-
-            var result = new OAuth2UserInfo
-            {
-                Id = GetStringProperty(userInfo, "sub", "id"),
-                Email = GetStringProperty(userInfo, "email"),
-                Name = GetStringProperty(userInfo, "name"),
-                GivenName = GetStringProperty(userInfo, "given_name", "first_name"),
-                FamilyName = GetStringProperty(userInfo, "family_name", "last_name", "username", "sub"),
-                Picture = GetStringProperty(userInfo, "picture", "avatar_url")
-            };
-
-            _logger.LogInformation("[OAUTH2] Parsed UserInfo - Email: {Email}, Name: {Name}, GivenName: {GivenName}, FamilyName: {FamilyName}",
-                result.Email, result.Name, result.GivenName, result.FamilyName);
+            _logger.LogInformation("[OAUTH2] User info received for {Email}", result.Email.MaskEmail());
 
             return result;
         }
@@ -167,17 +155,5 @@ public class OAuth2Service : IOAuth2Service
             _logger.LogError(ex, "Error fetching user info");
             return null;
         }
-    }
-
-    private static string? GetStringProperty(JsonElement element, params string[] propertyNames)
-    {
-        foreach (var name in propertyNames)
-        {
-            if (element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String)
-            {
-                return value.GetString();
-            }
-        }
-        return null;
     }
 }

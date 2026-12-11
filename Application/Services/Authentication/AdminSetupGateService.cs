@@ -3,18 +3,25 @@
 /// <summary>
 /// Derives the own-admin setup gate from the seeded admin account on every call (nothing is persisted): active while the
 /// seeded admin is not deactivated, outside Development and the Playground. Also answers whether the first-start path
-/// may claim the installation without signing in, and whether a first-start request must and does carry the one-time
-/// setup code the installer configured (Setup:FirstStartCode). Where such a code is configured, a remote sign-in with the
-/// seeded admin is refused while the first start is open, so the code cannot be bypassed with the public password.
+/// may claim the installation without signing in, and whether a first-start request must and does carry the setup
+/// code the installer configured (Setup:FirstStartCode). The first start is open while the seeded admin is the only
+/// administrator and either still has its seeded password hash or a setup code is configured: the code proves control
+/// of the server, so an installation on which the seeded admin already signed in can still be claimed with it. With a
+/// configured code every first-start request needs it, also one straight from the machine itself. While the gate is
+/// active, the password sign-in and the SSO sign-in of the seeded admin are refused (login endpoint, OAuth
+/// authorization page and OAuth2 callback ask) for every request that does not come straight from the machine
+/// itself, with or without a configured code and whether or not the seeded admin has signed in before, so the public
+/// password cannot be used over the network.
 /// </summary>
 /// <param name="userManagementService">Reads the seeded admin, its roles and the number of active administrators</param>
-/// <param name="configuration">Provides the Playground switch (Deployment:IsPlayground)</param>
+/// <param name="configuration">Provides the Playground switch (Deployment:IsPlayground) and the setup code (Setup:FirstStartCode)</param>
 /// <param name="environment">Development never enforces the gate</param>
 
 using Klacks.Api.Application.Constants;
 using Klacks.Api.Domain.Constants;
 using Klacks.Api.Domain.Helpers;
 using Klacks.Api.Domain.Interfaces.Authentification;
+using Klacks.Api.Domain.Models.Authentification;
 using Klacks.Api.Domain.Services.Accounts;
 using Microsoft.Extensions.Hosting;
 
@@ -60,9 +67,13 @@ public class AdminSetupGateService : IAdminSetupGateService
         }
 
         var seedAdmin = await _userManagementService.FindUserByIdNoTrackingAsync(SystemAccounts.SeedAdminUserId);
-        if (seedAdmin == null
-            || seedAdmin.DeactivatedAt is not null
-            || !string.Equals(seedAdmin.PasswordHash, SystemAccounts.SeedAdminInitialPasswordHash, StringComparison.Ordinal))
+        if (seedAdmin == null || seedAdmin.DeactivatedAt is not null)
+        {
+            return false;
+        }
+
+        var claimableWithSetupCode = IsSetupCodeConfigured();
+        if (!HasSeededPassword(seedAdmin) && !claimableWithSetupCode)
         {
             return false;
         }
@@ -76,15 +87,27 @@ public class AdminSetupGateService : IAdminSetupGateService
         return await _userManagementService.CountActiveAdministratorsAsync() == SeedAdminOnlyAdministratorCount;
     }
 
+    public async Task<bool> IsInstallationInUseAsync()
+    {
+        var seedAdmin = await _userManagementService.FindUserByIdNoTrackingAsync(SystemAccounts.SeedAdminUserId);
+
+        return seedAdmin is not null && !HasSeededPassword(seedAdmin);
+    }
+
     public bool IsFirstStartReachable(bool isLocalRequest) =>
-        isLocalRequest || FirstStartSetupCode.IsConfigured(ConfiguredFirstStartCode());
+        isLocalRequest || IsSetupCodeConfigured();
+
+    public bool IsFirstStartCodeRequired(bool isLocalRequest) =>
+        !isLocalRequest || IsSetupCodeConfigured();
 
     public bool IsFirstStartCodeAccepted(bool isLocalRequest, string? setupCode) =>
-        isLocalRequest || FirstStartSetupCode.Matches(ConfiguredFirstStartCode(), setupCode);
+        !IsFirstStartCodeRequired(isLocalRequest)
+        || FirstStartSetupCode.Matches(ConfiguredFirstStartCode(), setupCode);
 
-    public async Task<bool> IsSeedAdminSignInReservedForSetupCodeAsync(string email, bool isLocalRequest)
+    public async Task<bool> IsSeedAdminSignInRefusedAsync(string email, bool isLocalRequest)
     {
-        if (isLocalRequest || !FirstStartSetupCode.IsConfigured(ConfiguredFirstStartCode()) || string.IsNullOrWhiteSpace(email))
+        var isExempt = IsExempt();
+        if (isLocalRequest || isExempt || string.IsNullOrWhiteSpace(email))
         {
             return false;
         }
@@ -95,13 +118,18 @@ public class AdminSetupGateService : IAdminSetupGateService
             return false;
         }
 
-        return await IsFirstStartSetupOpenAsync();
+        return RequireOwnAdminGateDecision.Decide(isExempt, account.DeactivatedAt is null);
     }
 
     public Task<bool> IsExemptAsync()
     {
         return Task.FromResult(IsExempt());
     }
+
+    private static bool HasSeededPassword(AppUser seedAdmin) =>
+        string.Equals(seedAdmin.PasswordHash, SystemAccounts.SeedAdminInitialPasswordHash, StringComparison.Ordinal);
+
+    private bool IsSetupCodeConfigured() => FirstStartSetupCode.IsConfigured(ConfiguredFirstStartCode());
 
     private string? ConfiguredFirstStartCode() => _configuration[DeploymentConstants.FirstStartCodeConfigKey];
 

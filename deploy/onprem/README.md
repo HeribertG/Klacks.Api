@@ -49,12 +49,30 @@ because without it they cannot read `.env`.
 ## First login
 At the end the installer prints **your setup code** (also kept in `.env` as `KLACKS_SETUP_CODE`).
 Open Klacks in the browser: the first page creates your own admin account and asks for this
-code once. Afterwards the built-in test account `admin@test.com` is switched off for good, and
+code. Afterwards the built-in test account `admin@test.com` is switched off for good, and
 Klacks asks for the industry. Then set your mail/SMTP settings in the admin UI.
 
-Without a setup code (an installation made before this version, or a Docker Compose setup with
-an empty `KLACKS_SETUP_CODE`) Klacks shows the sign-in page: sign in once with
-`admin@test.com` / `P@ssw0rt1`, then Klacks asks for your own admin account.
+The setup code stays valid until your own admin account exists, and anyone who has seen it can
+use it until then: keep it like a password. It needs at least 10 and at most 64 characters (dashes
+and spaces do not count towards the 10); a shorter code counts as not set and Klacks logs a
+warning at start-up. To replace the code, change `KLACKS_SETUP_CODE` in `.env` and run
+`docker compose up -d`.
+
+Without a setup code (a Docker Compose setup with an empty `KLACKS_SETUP_CODE`) Klacks shows the
+sign-in page, and a fresh installation refuses the built-in test account `admin@test.com` there:
+its password is public, so nobody may claim the installation with it over the network. Set
+`KLACKS_SETUP_CODE` in `.env` (at least 10 and at most 64 characters, e.g. 12 random letters and
+digits), run `docker compose up -d` and open Klacks again: the first page then asks for the code.
+The same holds after the test account has been used once: as long as your own admin account does
+not exist, `admin@test.com` is refused through the web address. The way in is the setup code: as
+long as the test account is the only administrator, the setup page creates your own admin account
+with the code, also on an installation where the test account was used before. On such an
+installation Klacks opens with the sign-in page, so open the setup page by its address:
+`https://<your Klacks address>/first-start`.
+If `.env` has no `KLACKS_SETUP_CODE`, set one, run `docker compose up -d` and open that address.
+A `docker-compose.yml` from before Klacks 1.0.66 does not pass the code on to Klacks: first add the
+line `- Setup__FirstStartCode=${KLACKS_SETUP_CODE:-}` to the `environment:` list of `klacks-api`,
+or take the file from a current bundle.
 
 ## ERP order import drop point
 Order XML files can be picked up automatically from a folder, without going through the UI.

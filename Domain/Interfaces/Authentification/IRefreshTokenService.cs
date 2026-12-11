@@ -46,7 +46,9 @@ public interface IRefreshTokenService
     Task<AppUser?> GetUserFromRefreshTokenAsync(string refreshToken);
 
     /// <summary>
-    /// Removes all refresh tokens for a user
+    /// Removes all refresh tokens for a user. Self-committing: calls SaveChangesAsync on the shared context, so it
+    /// also flushes changes other repositories staged before; run it inside IUnitOfWork.ExecuteInTransactionAsync
+    /// when it must be atomic with them.
     /// </summary>
     /// <param name="userId">User's ID</param>
     Task RemoveAllUserRefreshTokensAsync(string userId);

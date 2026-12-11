@@ -28,6 +28,10 @@ public static class PlaygroundBlockedSkills
         "update_openroute_settings",
         "update_speech_settings",
         "update_web_search_settings",
+        "update_erp_drop_point_settings",
+        "trigger_erp_import_run",
+        "create_erp_import_token",
+        "revoke_erp_import_token",
 
         "add_ai_memory",
         "add_personal_memory",

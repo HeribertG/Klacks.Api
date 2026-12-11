@@ -223,7 +223,13 @@ renamed person is not duplicated. The import creates staff entries only, never s
 
 **Redirect-based sign-in** (OAuth 2.0, OpenID Connect) has no approval list. The match is by e-mail
 address only, against an account that **already exists**; nothing is created. A service that returns no
-e-mail address cannot sign anybody in.
+e-mail address cannot sign anybody in. A **deactivated or locked** account cannot sign in this way either,
+exactly as with its password. If the service reports the e-mail address as **not verified**, the sign-in
+is refused; a service that says nothing about verification is accepted, except for the built-in test
+administrator, which then cannot be signed in this way. As long as the own admin account does not exist,
+the built-in test administrator cannot be signed in this way from another computer or through the server's
+web address at all, whatever the service reports; only a browser on the office PC itself may. In every one
+of these cases the person only sees that the sign-in failed, without the reason.
 
 **Passwords on the wire.** A plain directory-server connection on port 389 sends the password
 unencrypted to the directory server. Switch on encryption (port 636) wherever the server supports it.

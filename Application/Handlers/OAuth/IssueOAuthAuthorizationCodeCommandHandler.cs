@@ -65,7 +65,7 @@ public class IssueOAuthAuthorizationCodeCommandHandler : IRequestHandler<IssueOA
             return OAuthAuthorizationCodeResult.Rejected(resolution.Error!, resolution.ErrorDescription!);
         }
 
-        if (await _adminSetupGateService.IsSeedAdminSignInReservedForSetupCodeAsync(request.Email, request.IsLocalRequest))
+        if (await _adminSetupGateService.IsSeedAdminSignInRefusedAsync(request.Email, request.IsLocalRequest))
         {
             return OAuthAuthorizationCodeResult.Rejected(
                 OAuthConstants.ErrorAccessDenied,

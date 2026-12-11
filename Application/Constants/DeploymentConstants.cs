@@ -16,9 +16,10 @@ public static class DeploymentConstants
     public const string IsPlaygroundConfigKey = "Deployment:IsPlayground";
 
     /// <summary>
-    /// One-time setup code the on-prem installers generate (KLACKS_SETUP_CODE in .env, passed as
-    /// Setup__FirstStartCode). Required by the anonymous first start for every request that does not come straight
-    /// from the machine itself; without it such requests cannot claim the installation.
+    /// Setup code the on-prem installers generate (KLACKS_SETUP_CODE in .env, passed as Setup__FirstStartCode), valid
+    /// until the own admin account exists. Required by the anonymous first start for every request that does not
+    /// come straight from the machine itself; without it such requests cannot claim the installation. Once
+    /// configured, requests from the machine itself need it too.
     /// </summary>
     public const string FirstStartCodeConfigKey = "Setup:FirstStartCode";
 

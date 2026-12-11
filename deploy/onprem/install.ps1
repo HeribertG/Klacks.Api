@@ -196,8 +196,9 @@ function New-Secret([int]$bytes = 48) {
     [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($buf)
     return [Convert]::ToBase64String($buf)
 }
-# One-time setup code (12 characters, no look-alike characters, grouped by four). The first visitor of a fresh
-# Klacks needs it once to create the own admin account; without it only the sign-in with the test account works.
+# Setup code (12 characters, no look-alike characters, grouped by four; Klacks accepts 10 to 64 characters). It stays
+# valid until the own admin account exists: the setup page needs it to create that account; without it the
+# installation cannot be claimed through the web address.
 # 32 symbols divide 256 evenly, so taking each random byte modulo 32 keeps every symbol equally likely.
 function New-SetupCode {
     $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
@@ -396,8 +397,10 @@ if ($healthy) {
 }
 Write-Host ""
 Write-Host "Your setup code:  $($envMap['KLACKS_SETUP_CODE'])" -ForegroundColor Green
-Write-Host "   You need it once, when you open Klacks for the first time: it lets you create your own admin account."
-Write-Host "   It stays in .env as KLACKS_SETUP_CODE."
+Write-Host "   You need it when you open Klacks for the first time: it lets you create your own admin account."
+Write-Host "   It stays valid until that account exists, so keep it like a password. It stays in .env as KLACKS_SETUP_CODE."
+Write-Host "   On an installation where the test account was used before, Klacks opens with the sign-in page:"
+Write-Host "   open the setup page by its address, https://<your Klacks address>/first-start, as long as no own admin account exists."
 Write-Host ""
-Write-Host "If Klacks shows the sign-in page instead: admin@test.com  /  P@ssw0rt1 (Klacks then asks for your own admin account)."
+Write-Host "If Klacks shows the sign-in page instead, either the first start is already done (sign in with your own admin account) or the test account was used on this installation before (open https://<your Klacks address>/first-start and enter the setup code). The built-in test account admin@test.com cannot sign in through the web address."
 Write-Warn  "Set the mail/SMTP settings in the admin UI after the first login."

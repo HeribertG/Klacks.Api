@@ -222,9 +222,15 @@ Ziel `erp-drop-points`; die Navigation schaltet den Expertenmodus selbst ein).
   Erzeugung sichtbar).
 - **Auf der öffentlichen Demo (Playground) lassen sich keine Dateien anliefern**: der manuelle
   Upload, der Push per HTTPS und das Ausstellen eines Zugriffstokens sind dort gesperrt, weil
-  der Ablage-Ordner beim nächtlichen Zurücksetzen nicht geleert wird. Ansehen (Zeitplan,
-  Dateiliste, Handbuch) funktioniert weiter. Auf einer eigenen Installation gibt es diese
-  Grenze nicht.
+  der Ablage-Ordner beim nächtlichen Zurücksetzen nicht geleert wird. Auch die Einstellungen des
+  Drop Points (Name, Quellsystem, Ordner-Präfix, aktiv/inaktiv) lassen sich dort nicht speichern, weder über die Seite
+  noch über Klacksy (`update_erp_drop_point_settings`): jeder Besucher ist derselbe Demo-Admin, und
+  eine Änderung gälte für alle nach ihm. Ebenfalls gesperrt sind dort: eine Datei erneut einlesen
+  ("Erneut importieren") oder löschen, den Import von Hand starten ("Jetzt importieren", auch über Klacksy
+  `trigger_erp_import_run`) und ein Zugriffstoken widerrufen ("Token widerrufen"). Über Klacksy gilt dasselbe für das Ausstellen
+  (`create_erp_import_token`) und das Widerrufen (`revoke_erp_import_token`) eines Zugriffstokens.
+  Ansehen (Zeitplan, Dateiliste, Tokenliste, Handbuch) funktioniert weiter.
+  Auf einer eigenen Installation gibt es diese Grenzen nicht.
 
 ### Typische Aufgaben
 

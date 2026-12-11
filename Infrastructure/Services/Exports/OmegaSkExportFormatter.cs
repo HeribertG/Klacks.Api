@@ -7,6 +7,8 @@
 /// (accounting entry, one per work entry). Each record is written at the column positions
 /// of the KROS field specification; columns Klacks has no data for stay empty. Expenses and allowances belong to
 /// the employee, not the customer, and are therefore neither written as items nor added to the document total.
+/// The two free-text columns (partner name, item text) pass CsvFormulaGuard like the other text formatters, because
+/// such a file can be opened in a spreadsheet.
 /// </summary>
 /// <remarks>
 /// Source: docs/knowledge/export-samples/sk-kros-omega-import-fieldspec.xls (KROS, Import_24_60.xls), sheet
@@ -77,7 +79,7 @@ public class OmegaSkExportFormatter : IExportFormatter
 
             var header = CreateRecord(DocumentHeaderColumnCount, RecordTypeDocumentHeader);
             header[DocumentHeaderInternalNumberIndex] = documentNumber.ToString(CultureInfo.InvariantCulture);
-            header[DocumentHeaderPartnerNameIndex] = Sanitize(order.CustomerName ?? order.OrderName);
+            header[DocumentHeaderPartnerNameIndex] = SanitizeText(order.CustomerName ?? order.OrderName);
             header[DocumentHeaderIssueDateIndex] = documentDate.ToString(DateTimeFormats.DottedDate, CultureInfo.InvariantCulture);
             header[DocumentHeaderCurrencyIndex] = currencyCode;
             header[DocumentHeaderTotalDomesticIndex] = FormatAmount(totalAmount);
@@ -101,7 +103,7 @@ public class OmegaSkExportFormatter : IExportFormatter
         var item = CreateRecord(ItemColumnCount, RecordTypeDocumentItem);
         item[ItemTypeIndex] = ItemTypeAccountingEntry;
         item[ItemAmountDomesticIndex] = FormatAmount(amount);
-        item[ItemTextIndex] = Sanitize(text);
+        item[ItemTextIndex] = SanitizeText(text);
         item[ItemWorkerInternalNumberIndex] = workerInternalNumber.ToString(CultureInfo.InvariantCulture);
         AppendRecord(sb, item);
     }
@@ -125,8 +127,9 @@ public class OmegaSkExportFormatter : IExportFormatter
         return amount.ToString(AmountFormat, CultureInfo.InvariantCulture);
     }
 
-    private static string Sanitize(string value)
+    private static string SanitizeText(string value)
     {
-        return value.Replace(Delimiter, string.Empty).Replace("\r", string.Empty).Replace("\n", string.Empty);
+        var withoutSeparators = value.Replace(Delimiter, string.Empty).Replace("\r", string.Empty).Replace("\n", string.Empty);
+        return CsvFormulaGuard.Neutralize(withoutSeparators);
     }
 }

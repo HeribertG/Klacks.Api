@@ -36,7 +36,8 @@
 /// in Merit — the domain model carries no Estonian personal ID code; column E stays empty because the model carries
 /// no monetary amount, so fixed-amount wage types ("Summa x Kogus x Koefitsient") are not supported. Deduction codes
 /// must carry a leading minus in the file; the formatter does not add it, so the value stored in AbsenceMappingJson
-/// must already include the sign.
+/// must already include the sign. For that reason CsvFormulaGuard is applied to the free-text column B (employee
+/// name) only: a guarded import code would lose its leading minus.
 /// AbsenceMappingJson accepts both the Merit-specific plain-string shape {"&lt;absenceId&gt;":"PIK"} and the common
 /// payroll mapping shape {"&lt;absenceId&gt;":{"WageType":"PIK","Ausfallschluessel":"…"}} (WageType is matched
 /// case-insensitively, other properties are ignored); any other JSON value (number, array, null) or an empty or
@@ -230,7 +231,7 @@ public class MeritPalkEeExportFormatter : IPayrollExportFormatter
         }
 
         fields[ColumnEmployeeCode] = Sanitize(personnelCode);
-        fields[ColumnEmployeeName] = Sanitize(employeeName);
+        fields[ColumnEmployeeName] = CsvFormulaGuard.Neutralize(Sanitize(employeeName));
         fields[ColumnImportCode] = importCode;
         fields[ColumnQuantity] = quantity;
 

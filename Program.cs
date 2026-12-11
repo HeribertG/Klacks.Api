@@ -151,6 +151,7 @@ builder.Services.Configure<WizardOptions>(
 builder.Services.Configure<Klacks.Api.Domain.Models.Settings.GeoServices.GeoServicesOptions>(
     builder.Configuration.GetSection(Klacks.Api.Domain.Models.Settings.GeoServices.GeoServicesOptions.SectionName));
 builder.Services.AddHostedService<GeoServicesStartupReporter>();
+builder.Services.AddHostedService<FirstStartSetupCodeStartupReporter>();
 
 Klacks.Api.Infrastructure.Extensions.ServiceCollectionExtensions.RegisterPlugin(new Klacks.Plugin.Messaging.MessagingPluginRegistrar());
 builder.Services.AddApplicationServices(builder.Configuration);
@@ -462,6 +463,7 @@ foreach (var cidr in trustedNetworks)
 }
 
 app.UseForwardedHeaders(forwardedHeadersOptions);
+app.UseMiddleware<InternalPathProxyGuardMiddleware>();
 app.UseMiddleware<PlaygroundVisitorMiddleware>();
 if (DataRootPaths.GetDataRoot(app.Configuration) is not null) app.UseMiddleware<NativeHostingSecurityMiddleware>();
 
@@ -530,9 +532,9 @@ app.UseEndpoints(endpoints =>
             Predicate = check => check.Tags.Contains("deep"),
             ResponseWriter = WriteDeepHealthResponse
         }).RequireAuthorization(new Microsoft.AspNetCore.Authorization.AuthorizeAttribute { AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme });
-        // Unauthenticated deep health check for the out-of-process updater. Reachable only
-        // container-to-container: port 5000 is expose-only (not published) and the reverse proxy
-        // routes only /api/* to the API, never /internal/*.
+        // Unauthenticated deep health check for the out-of-process updater, which calls the API directly.
+        // The reverse proxy templates answer /internal/* with 404, and so does InternalPathProxyGuardMiddleware
+        // for a request that carries a proxy header.
         endpoints.MapHealthChecks("/internal/health/deep", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
         {
             Predicate = check => check.Tags.Contains("deep"),

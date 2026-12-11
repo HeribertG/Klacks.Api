@@ -6,8 +6,10 @@
 /// effective IdentityOptions, never from a second copy, so the form cannot drift from what Identity checks.
 /// The anonymous first-start probe answers with the first-start eligibility instead of the gate and leaves the
 /// password rules out once the installation can no longer be claimed, so it reveals nothing beyond one boolean. A
-/// request that does not come straight from the machine itself sees the first start only when the installer configured
-/// a setup code, and then learns that it has to type it.
+/// request that does not come straight from the machine itself sees the first start only when a setup code is
+/// configured, and then learns that it has to type it; with a configured code a request from the machine itself has
+/// to type it too. While the first start is open the probe also tells whether the installation is already in use
+/// (the seeded admin signed in before), so the app keeps the sign-in page as entry page there.
 /// </summary>
 /// <param name="adminSetupGateService">Tells whether the own-admin setup is still required</param>
 /// <param name="identityOptions">The configured Identity options whose password section is published</param>
@@ -45,7 +47,12 @@ public class GetSetupStatusQueryHandler : IRequestHandler<GetSetupStatusQuery, S
         {
             RequiresOwnAdmin = requiresOwnAdmin,
             PasswordPolicy = request.IsFirstStart && !requiresOwnAdmin ? null : BuildPasswordPolicy(),
-            RequiresSetupCode = request.IsFirstStart && requiresOwnAdmin && !request.IsLocalRequest,
+            RequiresSetupCode = request.IsFirstStart
+                && requiresOwnAdmin
+                && _adminSetupGateService.IsFirstStartCodeRequired(request.IsLocalRequest),
+            InstallationInUse = request.IsFirstStart
+                && requiresOwnAdmin
+                && await _adminSetupGateService.IsInstallationInUseAsync(),
         };
     }
 

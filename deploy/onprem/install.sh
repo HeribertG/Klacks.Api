@@ -219,8 +219,9 @@ step "Checking memory..."
 check_memory
 
 gen_secret() { head -c "${1:-48}" /dev/urandom | base64 | tr -d '\n'; }
-# One-time setup code (12 characters, no look-alike characters, grouped by four). The first visitor of a fresh
-# Klacks needs it once to create the own admin account; without it only the sign-in with the test account works.
+# Setup code (12 characters, no look-alike characters, grouped by four; Klacks accepts 10 to 64 characters). It stays
+# valid until the own admin account exists: the setup page needs it to create that account; without it the
+# installation cannot be claimed through the web address.
 gen_setup_code() {
   local raw
   raw="$(head -c 512 /dev/urandom | LC_ALL=C tr -dc 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789')"
@@ -380,8 +381,10 @@ else
 fi
 echo ""
 printf '\033[32mYour setup code:  %s\033[0m\n' "${ENVMAP[KLACKS_SETUP_CODE]}"
-echo "   You need it once, when you open Klacks for the first time: it lets you create your own admin account."
-echo "   It stays in .env as KLACKS_SETUP_CODE."
+echo "   You need it when you open Klacks for the first time: it lets you create your own admin account."
+echo "   It stays valid until that account exists, so keep it like a password. It stays in .env as KLACKS_SETUP_CODE."
+echo "   On an installation where the test account was used before, Klacks opens with the sign-in page:"
+echo "   open the setup page by its address, https://<your Klacks address>/first-start, as long as no own admin account exists."
 echo ""
-echo "If Klacks shows the sign-in page instead: admin@test.com  /  P@ssw0rt1 (Klacks then asks for your own admin account)."
+echo "If Klacks shows the sign-in page instead, either the first start is already done (sign in with your own admin account) or the test account was used on this installation before (open https://<your Klacks address>/first-start and enter the setup code). The built-in test account admin@test.com cannot sign in through the web address."
 warn "Set the mail/SMTP settings in the admin UI after the first login."

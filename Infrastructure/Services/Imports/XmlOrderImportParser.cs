@@ -4,7 +4,10 @@
 /// Parses the Klacks-defined ERP order import XML contract into neutral payload DTOs.
 /// Invalid or incomplete orders (missing required fields, no weekday, until-date before
 /// from-date, duplicate reference within the same file) are rejected and reported
-/// individually so one bad row does not block a batch.
+/// individually so one bad row does not block a batch. A file with a document type declaration (DOCTYPE)
+/// is rejected as malformed: DTD processing is prohibited and no external resource is resolved. The reader also
+/// stops after ErpImportFileLimits.MaxFileSizeBytes characters; a file within the upload limit cannot exceed that,
+/// because a character takes at least one byte.
 /// </summary>
 using System.Globalization;
 using System.Xml;
@@ -26,7 +29,8 @@ public class XmlOrderImportParser : IOrderImportParser
         XDocument document;
         try
         {
-            document = XDocument.Load(xmlStream, LoadOptions.SetLineInfo);
+            using var reader = XmlReader.Create(xmlStream, CreateReaderSettings());
+            document = XDocument.Load(reader, LoadOptions.SetLineInfo);
         }
         catch (Exception ex) when (ex is System.Xml.XmlException or InvalidOperationException)
         {
@@ -94,6 +98,14 @@ public class XmlOrderImportParser : IOrderImportParser
 
         return result;
     }
+
+    internal static XmlReaderSettings CreateReaderSettings() => new()
+    {
+        DtdProcessing = DtdProcessing.Prohibit,
+        XmlResolver = null,
+        MaxCharactersInDocument = ErpImportFileLimits.MaxFileSizeBytes,
+        IgnoreWhitespace = true,
+    };
 
     private static ImportedOrderPayload ParseOrder(XElement orderElement, string sourceSystemId, List<OrderImportValidationError> errors)
     {

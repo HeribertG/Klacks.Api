@@ -9,4 +9,6 @@ public class SetupStatusResource
     public PasswordPolicyResource? PasswordPolicy { get; set; }
 
     public bool RequiresSetupCode { get; set; }
+
+    public bool InstallationInUse { get; set; }
 }

@@ -2,8 +2,11 @@
 
 /// <summary>
 /// Admin endpoints for the ERP drop point: its settings, the delivered order files (list, upload, retry, delete) and
-/// the manual import run. The two file uploads are blocked on the public Playground: every visitor is the shared demo
-/// admin and the drop folder is not part of the nightly reset, so a visitor's file would stay for everybody after them.
+/// the manual import run. On the public Playground every visitor is the shared demo admin, so every write here is
+/// blocked and only the reads stay open: the two file uploads (the drop folder is not part of the nightly reset, a
+/// visitor's file would stay for everybody after them), retrying or deleting a delivered file, starting an import run,
+/// and creating, changing or deleting a drop point (its source system, folder prefix and on/off switch apply to every
+/// later visitor).
 /// </summary>
 
 using System.Security.Claims;
@@ -81,6 +84,7 @@ public class ErpDropPointsController : BaseController
         return Ok(new { key });
     }
 
+    [BlockedOnPlayground]
     [HttpPost("files/{fileId:guid}/retry")]
     public async Task<ActionResult<ErpOrderFileRetryResultResource>> RetryErpOrderFile(Guid fileId, CancellationToken cancellationToken)
     {
@@ -88,6 +92,7 @@ public class ErpDropPointsController : BaseController
         return await _mediator.Send(new RetryErpOrderFileCommand(fileId), cancellationToken);
     }
 
+    [BlockedOnPlayground]
     [HttpDelete("files/{fileId:guid}")]
     public async Task<IActionResult> DeleteErpOrderFile(Guid fileId, CancellationToken cancellationToken)
     {
@@ -110,6 +115,7 @@ public class ErpDropPointsController : BaseController
         return result;
     }
 
+    [BlockedOnPlayground]
     [HttpPost]
     public async Task<ActionResult<ErpDropPointResource>> PostErpDropPoint([FromBody] ErpDropPointResource resource)
     {
@@ -118,6 +124,7 @@ public class ErpDropPointsController : BaseController
         return result!;
     }
 
+    [BlockedOnPlayground]
     [HttpPut("{id}")]
     public async Task<ActionResult<ErpDropPointResource>> PutErpDropPoint(Guid id, [FromBody] ErpDropPointResource resource)
     {
@@ -154,6 +161,7 @@ public class ErpDropPointsController : BaseController
         return Ok(new { key });
     }
 
+    [BlockedOnPlayground]
     [HttpPost("run")]
     public async Task<IActionResult> TriggerImportRun(CancellationToken cancellationToken)
     {
@@ -162,6 +170,7 @@ public class ErpDropPointsController : BaseController
         return NoContent();
     }
 
+    [BlockedOnPlayground]
     [HttpDelete("{id}")]
     public async Task<ActionResult<ErpDropPointResource>> DeleteErpDropPoint(Guid id)
     {

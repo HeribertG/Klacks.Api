@@ -2,8 +2,9 @@
 
 /// <summary>
 /// Manages ERP import tokens (upload credentials for a single drop point). Admin-only: minting
-/// or revoking one of these tokens is a security-sensitive action, same as personal access tokens. Minting is blocked
-/// on the public Playground, where the upload such a token would authorise is blocked as well.
+/// or revoking one of these tokens is a security-sensitive action, same as personal access tokens. Minting and
+/// revoking are blocked on the public Playground, where the upload such a token would authorise is blocked as well and
+/// every visitor is the shared demo admin.
 /// </summary>
 using Klacks.Api.Application.Commands.ErpImportTokens;
 using Klacks.Api.Application.DTOs.Imports;
@@ -48,6 +49,7 @@ public class ErpImportTokensController : BaseController
         return Ok(created);
     }
 
+    [BlockedOnPlayground]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Revoke(Guid id, [FromQuery] Guid dropPointId)
     {

@@ -59,7 +59,8 @@ public class OAuth2Controller : ControllerBase
     [HttpPost("callback")]
     public async Task<IActionResult> Callback([FromBody] OAuth2CallbackRequest request)
     {
-        var result = await _mediator.Send(new OAuth2CallbackCommand(request));
+        var result = await _mediator.Send(new OAuth2CallbackCommand(
+            request, DirectLoopbackRequest.IsDirectLoopback(HttpContext)));
         _refreshTokenCookie.Write(HttpContext, result.RefreshToken);
         _accessTokenCookie.Write(HttpContext, result.Token);
         return Ok(result);

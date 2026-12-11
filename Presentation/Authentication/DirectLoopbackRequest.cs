@@ -4,7 +4,8 @@
 /// Decides whether a request comes straight from the machine Klacks runs on: the remote address is loopback and the
 /// request carries none of the headers a reverse proxy adds (X-Forwarded-For, X-Original-For left by the forwarded
 /// headers middleware, Forwarded, X-Real-IP). A native office-PC installation answers its own browser this way; every
-/// request through nginx or from another machine counts as remote, so the decision fails closed.
+/// request through nginx or from another machine counts as remote, so the decision fails closed. CarriesProxyHeader
+/// answers the header half alone, for callers that must tell a proxied request from a direct one whatever its address.
 /// </summary>
 
 using Klacks.Api.Application.Helpers;
@@ -27,5 +28,8 @@ public static class DirectLoopbackRequest
 
     public static bool IsDirectLoopback(HttpContext context) =>
         LoopbackAddress.IsLoopback(context.Connection.RemoteIpAddress)
-        && !ProxyHeaderNames.Any(context.Request.Headers.ContainsKey);
+        && !CarriesProxyHeader(context);
+
+    public static bool CarriesProxyHeader(HttpContext context) =>
+        ProxyHeaderNames.Any(context.Request.Headers.ContainsKey);
 }

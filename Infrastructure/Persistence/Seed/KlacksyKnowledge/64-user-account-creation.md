@@ -87,16 +87,35 @@ password rules are listed live). The email is the sign-in name afterwards. Savin
 administrator, switches the built-in test administrator off for good and signs the new administrator in.
 Next comes the page "Country and industry" (de: "Land und Branche"), see `explain_active_industries`.
 
-- This works only once and only while nobody has used the built-in account yet: when its password was
-  changed, it was already used to sign in, or another administrator exists, the normal sign-in page
-  appears instead. Signing in with the built-in account then still leads to the same setup page.
+- This works only once. On the office PC installation it works only while nobody has used the built-in
+  account yet: when its password was changed or it was already used to sign in, the normal sign-in page
+  appears instead; signing in with the built-in account in a browser on the office PC itself then still leads
+  to the same setup page. On a server installation with a setup code the page stays available as long as the
+  built-in test account is the only administrator, also after that account was used. Once that account was
+  used, Klacks opens with the normal sign-in page so that everybody else can keep signing in, and the setup page
+  is opened by its address: the Klacks address followed by `/first-start`. As soon as another administrator
+  exists, the setup page is gone and only the sign-in page appears.
 - On a server installation (Docker) the page also asks for the **setup code** (de: "Einrichtungscode"), even in a
   browser on the server itself: the installer printed it at the end, and it stays in the file `.env` as
-  `KLACKS_SETUP_CODE`. A wrong code gives "The setup code does not match". While such a code is set, the built-in
-  test account cannot be used to sign in from a browser. Without a configured code (an older installation, or a
-  Docker Compose setup with an empty value) the sign-in page appears instead. On the office PC installation
+  `KLACKS_SETUP_CODE`. A wrong code gives "The setup code does not match". Without a configured code (a Docker
+  Compose setup with an empty value) the sign-in page appears instead. The code is not used up by a failed
+  attempt: it stays valid until the own admin account exists, and anyone who has seen it can use it until then,
+  so it is kept like a password. It needs at least 10 and at most 64 characters; a shorter code counts as not
+  set. To replace it, change `KLACKS_SETUP_CODE` in `.env` and restart the stack (`docker compose up -d`). On the office PC installation
   (Windows, opened in a browser on that same PC) no code is needed; opened from another computer, only the
   sign-in page appears.
+- As long as the built-in test account is not switched off (no own admin account yet), it **cannot sign in
+  from another computer or through the server's web address**, with or without a setup code and also after it
+  has been used once: its password is public. It is answered like a wrong password. Only a browser on the office
+  PC itself may sign in with the test account. So a fresh server installation without a code cannot be claimed
+  at all: set `KLACKS_SETUP_CODE` in `.env`, restart the stack (`docker compose up -d`) and open Klacks again.
+  The same way out holds for a server installation on which the test account was used earlier but the own admin
+  account was never created: set `KLACKS_SETUP_CODE` in `.env` if it is empty, restart the stack, open the
+  Klacks address followed by `/first-start` and enter the code there. A `docker-compose.yml` from before Klacks 1.0.66 needs the line
+  `- Setup__FirstStartCode=${KLACKS_SETUP_CODE:-}` in the `environment:` list of `klacks-api` first.
+- When the own admin account is created, the refresh tokens and personal access tokens of the built-in test
+  account are removed. A session of the test account that is already open can last until its access token
+  expires, at most 15 minutes; it cannot be renewed after that.
 - If two people submit at the same moment, only the first one becomes administrator; the second gets
   "already completed" and goes to the sign-in page.
 - The public test environment and developer installations keep the built-in account and never show the page.

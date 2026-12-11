@@ -35,9 +35,10 @@ public class LoginUserQueryHandler : IRequestHandler<LoginUserQuery, TokenResour
         {
             _logger.LogInformation("Processing login request for user: {Email}", request.Email.MaskEmail());
 
-            if (await _adminSetupGateService.IsSeedAdminSignInReservedForSetupCodeAsync(request.Email, request.IsLocalRequest))
+            if (await _adminSetupGateService.IsSeedAdminSignInRefusedAsync(request.Email, request.IsLocalRequest))
             {
-                _logger.LogWarning("Remote sign-in with the seeded admin refused: the installation is claimed with its setup code");
+                _logger.LogWarning(
+                    "Remote sign-in with the seeded admin refused: until the own admin account exists it signs in from the machine itself only; the installation is claimed on the first-start page with the setup code (KLACKS_SETUP_CODE)");
                 throw new UnauthorizedException(InvalidCredentialsMessage);
             }
 

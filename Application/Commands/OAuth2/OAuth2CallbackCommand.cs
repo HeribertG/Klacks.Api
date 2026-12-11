@@ -7,4 +7,4 @@ using Klacks.Api.Application.DTOs.Registrations;
 
 namespace Klacks.Api.Application.Commands.OAuth2;
 
-public record OAuth2CallbackCommand(OAuth2CallbackRequest Request) : IRequest<TokenResource>;
+public record OAuth2CallbackCommand(OAuth2CallbackRequest Request, bool IsLocalRequest = false) : IRequest<TokenResource>;

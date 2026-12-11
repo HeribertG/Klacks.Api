@@ -4,7 +4,8 @@
 /// Own-admin setup of a freshly deployed instance. Two ways lead to it: the seeded admin signed in (Status,
 /// CompleteOwnAdmin) and the anonymous first start (FirstStartStatus, CompleteFirstStart), which only works while the
 /// installation can still be claimed and otherwise answers "not available" without saying why. A first-start request
-/// that does not come straight from the machine itself (DirectLoopbackRequest) has to carry the installer's setup code.
+/// that does not come straight from the machine itself (DirectLoopbackRequest) has to carry the installer's setup code,
+/// and so does every first-start request once a code is configured.
 /// </summary>
 /// <param name="mediator">Dispatches the setup status query and the completion command</param>
 
@@ -75,7 +76,8 @@ public class SetupController : BaseController
             model,
             IsFirstStart: true,
             IsLocalRequest: DirectLoopbackRequest.IsDirectLoopback(HttpContext),
-            SetupCode: model.SetupCode));
+            SetupCode: model.SetupCode,
+            RemoteAddress: HttpContext.Connection.RemoteIpAddress?.ToString()));
         return Ok();
     }
 }
