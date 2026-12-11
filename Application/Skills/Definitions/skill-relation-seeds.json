@@ -2502,6 +2502,16 @@
       "status": 1
     },
     {
+      "skillAName": "move_email_to_folder",
+      "skillBName": "delete_email",
+      "type": 4,
+      "confidence": 1.0,
+      "supportCount": 0,
+      "contradictionCount": 0,
+      "provenance": "curated:seealso",
+      "status": 1
+    },
+    {
       "skillAName": "delete_email",
       "skillBName": "restore_email",
       "type": 4,
