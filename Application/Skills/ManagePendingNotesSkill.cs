@@ -1,6 +1,7 @@
 // Copyright (c) Heribert Gasparoli. SPDX-License-Identifier: AGPL-3.0-only
 
 using Klacks.Api.Domain.Attributes;
+using Klacks.Api.Domain.Constants;
 using Klacks.Api.Domain.Interfaces.Assistant;
 using Klacks.Api.Domain.Models.Assistant;
 using Klacks.Api.Domain.Services.Assistant.Skills.Implementations;
@@ -10,9 +11,6 @@ namespace Klacks.Api.Application.Skills;
 [SkillImplementation("manage_pending_notes")]
 public class ManagePendingNotesSkill : BaseSkillImplementation
 {
-    private const string ActionRead = "read";
-    private const string ActionMarkDelivered = "mark_delivered";
-
     private readonly IPendingUserNoteRepository _noteRepository;
     private readonly IAgentRepository _agentRepository;
 
@@ -29,7 +27,7 @@ public class ManagePendingNotesSkill : BaseSkillImplementation
         Dictionary<string, object> parameters,
         CancellationToken cancellationToken = default)
     {
-        var action = (GetParameter<string>(parameters, "action") ?? ActionRead).Trim().ToLowerInvariant();
+        var action = (GetParameter<string>(parameters, ReadOnlySkillActions.ActionParameter) ?? PendingNotesActions.Read).Trim().ToLowerInvariant();
 
         var agent = await _agentRepository.GetDefaultAgentAsync(cancellationToken);
         if (agent == null)
@@ -39,7 +37,7 @@ public class ManagePendingNotesSkill : BaseSkillImplementation
 
         return action switch
         {
-            ActionMarkDelivered => await MarkDeliveredAsync(agent.Id, context.UserId, parameters, cancellationToken),
+            PendingNotesActions.MarkDelivered => await MarkDeliveredAsync(agent.Id, context.UserId, parameters, cancellationToken),
             _ => await ReadAsync(agent.Id, context.UserId, cancellationToken)
         };
     }

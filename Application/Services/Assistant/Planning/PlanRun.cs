@@ -12,6 +12,7 @@
 /// <param name="stepContext">Initial step context, already with the chat autonomy gate bypassed and UI actions off</param>
 /// <param name="bypassApproval">True on ApproveAndContinueAsync: the step the plan paused at runs without pausing again</param>
 
+using Klacks.Api.Domain.Constants;
 using Klacks.Api.Domain.Enums;
 using Klacks.Api.Domain.Models.Assistant;
 
@@ -31,6 +32,7 @@ internal sealed class PlanRun
         AutonomyLevel = autonomyLevel;
         StepContext = stepContext;
         BypassApproval = bypassApproval;
+        ThirdPartyContentSeen = plan.Origin == AgentPlanOrigin.UserGoalAfterThirdPartyContent;
     }
 
     public AgentPlan Plan { get; }
@@ -44,6 +46,30 @@ internal sealed class PlanRun
     public bool BypassApproval { get; private set; }
 
     public Dictionary<int, object?> StepResults { get; } = new();
+
+    /// <summary>
+    /// True from the start for a plan drafted after third-party text was read in its chat turn
+    /// (AgentPlanOrigin.UserGoalAfterThirdPartyContent), and once a step of this plan read text written by a third party
+    /// outside the installation: a step before the
+    /// one this run starts at (judged by its skill name, because a resumed run has no results of the earlier steps),
+    /// or a step this run executed (judged by its name and by the result's own mark). run_analysis counts by name, as
+    /// its research sub-loop may have read mail.
+    /// </summary>
+    public bool ThirdPartyContentSeen { get; private set; }
+
+    public void SeedThirdPartyContent(IEnumerable<PlanStep> earlierSteps)
+    {
+        ThirdPartyContentSeen |= earlierSteps.Any(step => IsThirdPartySource(step.Skill));
+    }
+
+    public void RecordThirdPartyContent(string skillName, bool resultCarriesThirdPartyContent)
+    {
+        ThirdPartyContentSeen |= resultCarriesThirdPartyContent || IsThirdPartySource(skillName);
+    }
+
+    private static bool IsThirdPartySource(string skillName) =>
+        UntrustedSkillOutputs.IsThirdPartyAuthored(skillName)
+        || string.Equals(skillName, ReadOnlyResearchConstants.RunAnalysisSkillName, StringComparison.OrdinalIgnoreCase);
 
     public void EndApprovalBypass() => BypassApproval = false;
 

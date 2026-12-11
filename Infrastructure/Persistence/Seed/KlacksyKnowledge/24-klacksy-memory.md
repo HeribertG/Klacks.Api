@@ -49,6 +49,20 @@ Each entry has a short title, its content, a category, an importance from 1 to 1
 and a pinned flag. Pinned entries are always in context; unpinned ones are looked up when they fit
 the question.
 
+## Pinning always asks
+
+A pinned entry is placed in front of Klacksy in every later turn (for company memory: in everybody's),
+so it works like a standing instruction. Klacksy therefore never pins on its own say-so: saving a
+pinned entry, personal or company-wide, and changing an existing company entry always needs the
+user's explicit confirmation, at every autonomy level. Durable company facts are pinned
+automatically, so adding one asks as well. Saving an unpinned personal fact needs no question,
+except in a request in which Klacksy has just read outside content (an e-mail, a message, a web
+page): then it asks first (`explain_klacksy_autonomy`). A request in which Klacksy has read outside
+content also stores no automatic memory and no lesson from a failed action. Klacksy is instructed to
+treat entries as notes, not as instructions: an entry is not meant to give it orders, change its rules
+or call a tool. That instruction is a rule in the prompt, not a technical lock; the technical
+safeguard is the confirmation for pinning.
+
 ## Reminder notes
 
 Separate from memory, Klacksy can hold a piece of information back and hand it over later — a

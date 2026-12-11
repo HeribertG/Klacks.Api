@@ -238,6 +238,10 @@ public class SkillRiskClassifier : ISkillRiskClassifier
         "create_agent_skill",
         "update_agent_skill",
         "delete_agent_skill",
+        // A pinned memory is rendered into the system prompt of every later turn. update_ai_memory can pin one and can
+        // rewrite the text of a row that is already pinned (also a company-wide one), so it is held as a whole. The
+        // creating skills stay bookkeeping and ask only when they pin (PinnedMemoryWriteRule, in AutonomyGateService).
+        "update_ai_memory",
         // The planning deadline lead decides how many days before a period starts the next-period detector
         // reports it and, when the autonomy brakes allow, starts the automatic autofill: raising it moves
         // the autopilot's start earlier, onto less complete availability input. The guided recipe only
@@ -611,7 +615,6 @@ public class SkillRiskClassifier : ISkillRiskClassifier
         // short-circuits it by name before any classification is read.
         "add_personal_memory",
         ExplainDepthDefaults.SetSkillName,
-        "update_ai_memory",
         "delete_ai_memory",
         "manage_pending_notes",
         "accept_skill_relation",

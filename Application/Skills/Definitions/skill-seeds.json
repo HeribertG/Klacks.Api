@@ -1,5 +1,5 @@
 {
-  "version": 38,
+  "version": 39,
   "skills": [
     {
       "name": "get_current_time",
@@ -27721,7 +27721,7 @@
     {
       "name": "move_email_to_folder",
       "area": "inbox",
-      "description": "Moves a received email into another folder — also the way to mark an email as spam (folder junk) or not-spam (folder inbox). Accepts the aliases inbox / junk / spam / trash, which resolve to the mailbox's real IMAP folders, or a literal folder name from list_email_folders. The move is verified by re-reading the email from the database.",
+      "description": "Moves a received email into another folder — also the way to mark an email as spam (folder junk) or not-spam (folder inbox). Accepts the aliases inbox / junk / spam, which resolve to the mailbox's real IMAP folders, or a literal folder name from list_email_folders. The trash is not a target: moving a mail to the trash is a delete, use delete_email. The move is verified by re-reading the email from the database.",
       "category": "Crud",
       "executionType": "Skill",
       "requiredPermissions": [
@@ -27738,7 +27738,7 @@
         },
         {
           "name": "folder",
-          "description": "Target folder: inbox, junk/spam, trash or a literal folder name from list_email_folders",
+          "description": "Target folder: inbox, junk/spam or a literal folder name from list_email_folders (never the trash, use delete_email)",
           "type": "String",
           "required": true,
           "defaultValue": null,
@@ -27809,7 +27809,7 @@
         "fr": "Déplacer un e-mail vers un dossier",
         "it": "Sposta un'e-mail in una cartella"
       },
-      "version": 6
+      "version": 7
     },
     {
       "name": "delete_email",

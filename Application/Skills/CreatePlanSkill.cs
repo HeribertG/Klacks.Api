@@ -12,7 +12,9 @@
 /// call over MCP directly (IMcpDelegatedSkillPolicy) - checked when the draft is proposed and again right before the
 /// confirmed execution starts, because the background executor itself does not know the MCP gates.
 /// On the public Playground the skill is refused before anything is drafted or stored, so visitor text never reaches
-/// the agent plans.
+/// the agent plans. A plan drafted in a chat turn that had already read third-party text (mail, message, web) is stored
+/// with the origin UserGoalAfterThirdPartyContent, so its confirmed run asks at every changing step like that turn would
+/// have (PlanRun starts with the third-party mark set); the goal and the steps were shaped by that text.
 /// </summary>
 /// <param name="planChatService">Shared create-and-start plan lifecycle.</param>
 /// <param name="planRepository">Persists a non-empty draft and loads it again on the confirmed execution replay.</param>
@@ -109,8 +111,11 @@ public class CreatePlanSkill : BaseSkillImplementation
 
         var sessionId = Guid.TryParse(context.SessionId, out var s) ? s : (Guid?)null;
 
+        var origin = context.ThirdPartyContentSeenInTurn == true
+            ? AgentPlanOrigin.UserGoalAfterThirdPartyContent
+            : AgentPlanOrigin.UserGoal;
         var plan = await _planChatService.DraftPlanAsync(
-            goal, context.UserId.ToString(), sessionId, cancellationToken);
+            goal, context.UserId.ToString(), sessionId, cancellationToken, origin);
 
         var steps = BuildStepLabels(plan.StepsJson);
         if (steps.Count == 0)

@@ -28,6 +28,14 @@ public record SkillResult
     /// </summary>
     public bool ContainsExternalContent { get; init; }
 
+    /// <summary>
+    /// True when the result carries text written by a third party outside the installation (web page, e-mail
+    /// sender, messenger correspondent; UntrustedSkillOutputs.IsThirdPartyAuthored). Set by the skill executor
+    /// and by wrappers (confirm_pending_action, run_analysis) relaying such a result, never cleared. The chat loop
+    /// reads it to make the autonomy gate ask before a mutating call of the same turn.
+    /// </summary>
+    public bool ContainsThirdPartyContent { get; init; }
+
     public static SkillResult SuccessResult(object? data, string? message = null)
         => new()
         {

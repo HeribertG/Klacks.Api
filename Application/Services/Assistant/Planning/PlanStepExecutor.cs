@@ -148,6 +148,7 @@ public class PlanStepExecutor : IPlanStepExecutor
             await _publisher.PersistAndPublishAsync(plan, totalSteps, cancellationToken);
 
             var run = await _runFactory.CreateAsync(plan, skillContext, autoApproveCurrentStep, totalSteps, cancellationToken);
+            run.SeedThirdPartyContent(steps.Take(plan.CurrentStepIndex));
             for (var index = plan.CurrentStepIndex; index < totalSteps; index++)
             {
                 cancellationToken.ThrowIfCancellationRequested();

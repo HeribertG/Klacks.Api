@@ -77,6 +77,7 @@ public class ReadOnlyResearchService : IReadOnlyResearchService
         var toolCallCount = 0;
         var iterationsUsed = 0;
         var containsExternalContent = false;
+        var containsThirdPartyContent = false;
         string lastContent = string.Empty;
 
         for (var iteration = 0; iteration < ReadOnlyResearchConstants.MaxIterations; iteration++)
@@ -101,7 +102,7 @@ public class ReadOnlyResearchService : IReadOnlyResearchService
 
             if (response.FunctionCalls.Count == 0)
             {
-                return BuildResult(lastContent, iterationsUsed, toolCallCount, toolsUsed, containsExternalContent);
+                return BuildResult(lastContent, iterationsUsed, toolCallCount, toolsUsed, containsExternalContent, containsThirdPartyContent);
             }
 
             runningHistory.Add(new ProviderMessage { Role = UserRole, Content = currentMessage });
@@ -111,9 +112,10 @@ public class ReadOnlyResearchService : IReadOnlyResearchService
                 Content = AnswerPlaceholder.ForToolCallTurn(response.Content, response.FunctionCalls)
             });
 
-            var (toolResults, executedExternalContent) = await ExecuteToolCallsAsync(
+            var (toolResults, executedExternalContent, executedThirdPartyContent) = await ExecuteToolCallsAsync(
                 response.FunctionCalls, allowedNames, context, toolsUsed, cancellationToken);
             containsExternalContent |= executedExternalContent;
+            containsThirdPartyContent |= executedThirdPartyContent;
             currentMessage = ToolResultFormatter.Format(toolResults, ReadOnlyResearchConstants.MaxToolResultChars);
 
             toolCallCount = toolsUsed.Count;
@@ -129,7 +131,7 @@ public class ReadOnlyResearchService : IReadOnlyResearchService
         var synthesis = await RunFinalSynthesisAsync(
             model, provider, currentMessage, runningHistory, lastContent, cancellationToken);
 
-        return BuildResult(synthesis, iterationsUsed, toolCallCount, toolsUsed, containsExternalContent);
+        return BuildResult(synthesis, iterationsUsed, toolCallCount, toolsUsed, containsExternalContent, containsThirdPartyContent);
     }
 
     private (List<LLMFunction> Functions, HashSet<string> AllowedNames) BuildReadOnlyToolset(
@@ -154,7 +156,7 @@ public class ReadOnlyResearchService : IReadOnlyResearchService
         return (functions, allowedNames);
     }
 
-    private async Task<(List<ToolResultEntry> Entries, bool ContainsExternalContent)> ExecuteToolCallsAsync(
+    private async Task<(List<ToolResultEntry> Entries, bool ContainsExternalContent, bool ContainsThirdPartyContent)> ExecuteToolCallsAsync(
         IReadOnlyList<LLMFunctionCall> calls,
         HashSet<string> allowedNames,
         SkillExecutionContext context,
@@ -163,6 +165,7 @@ public class ReadOnlyResearchService : IReadOnlyResearchService
     {
         var entries = new List<ToolResultEntry>();
         var containsExternalContent = false;
+        var containsThirdPartyContent = false;
 
         foreach (var call in calls)
         {
@@ -185,10 +188,12 @@ public class ReadOnlyResearchService : IReadOnlyResearchService
                 string.IsNullOrEmpty(result.Message) ? null : result.Message,
                 result.ContainsExternalContent);
             containsExternalContent |= ToolResultFormatter.IsUntrusted(entry);
+            containsThirdPartyContent |= result.ContainsThirdPartyContent
+                || UntrustedSkillOutputs.IsThirdPartyAuthored(call.FunctionName);
             entries.Add(entry);
         }
 
-        return (entries, containsExternalContent);
+        return (entries, containsExternalContent, containsThirdPartyContent);
     }
 
     private async Task<string> RunFinalSynthesisAsync(
@@ -239,7 +244,12 @@ public class ReadOnlyResearchService : IReadOnlyResearchService
     }
 
     private static ReadOnlyResearchResult BuildResult(
-        string synthesis, int iterationsUsed, int toolCallCount, List<string> toolsUsed, bool containsExternalContent)
+        string synthesis,
+        int iterationsUsed,
+        int toolCallCount,
+        List<string> toolsUsed,
+        bool containsExternalContent,
+        bool containsThirdPartyContent)
     {
         var text = string.IsNullOrWhiteSpace(synthesis)
             ? ReadOnlyResearchConstants.NoFindingsMessage
@@ -251,6 +261,7 @@ public class ReadOnlyResearchService : IReadOnlyResearchService
             toolCallCount,
             toolsUsed.Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
             ModelAvailable: true,
-            ContainsExternalContent: containsExternalContent);
+            ContainsExternalContent: containsExternalContent,
+            ContainsThirdPartyContent: containsThirdPartyContent);
     }
 }

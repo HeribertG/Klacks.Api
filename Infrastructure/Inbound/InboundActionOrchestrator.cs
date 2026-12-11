@@ -54,6 +54,7 @@ using Klacks.Api.Domain.Interfaces.Associations;
 using Klacks.Api.Domain.Interfaces.Email;
 using Klacks.Api.Domain.Interfaces.Inbound;
 using Klacks.Api.Domain.Interfaces.Schedules;
+using Klacks.Api.Domain.Interfaces.Settings;
 using Klacks.Api.Domain.Models.Assistant;
 using Klacks.Api.Domain.Models.Associations;
 using Klacks.Api.Domain.Models.Inbound;
@@ -87,6 +88,7 @@ public partial class InboundActionOrchestrator : IInboundActionOrchestrator
     private readonly IProactiveGovernanceResolver _governanceResolver;
     private readonly EmailAutomationOptions _automationOptions;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly ICompanyClock _companyClock;
     private readonly ILogger<InboundActionOrchestrator> _logger;
 
     public InboundActionOrchestrator(
@@ -104,6 +106,7 @@ public partial class InboundActionOrchestrator : IInboundActionOrchestrator
         IProactiveGovernanceResolver governanceResolver,
         IOptions<EmailAutomationOptions> automationOptions,
         IUnitOfWork unitOfWork,
+        ICompanyClock companyClock,
         ILogger<InboundActionOrchestrator> logger)
     {
         _adminAutonomy = adminAutonomy;
@@ -120,6 +123,7 @@ public partial class InboundActionOrchestrator : IInboundActionOrchestrator
         _governanceResolver = governanceResolver;
         _automationOptions = automationOptions.Value;
         _unitOfWork = unitOfWork;
+        _companyClock = companyClock;
         _logger = logger;
     }
 
@@ -279,7 +283,7 @@ public partial class InboundActionOrchestrator : IInboundActionOrchestrator
                 ["absenceId"] = absence.Id,
                 ["fromDate"] = fromDate,
                 ["untilDate"] = untilDate,
-                ["information"] = $"From {source.Channel}: {source.Subject ?? source.SenderDisplay}"
+                ["information"] = await BuildBreakInformationAsync(source, cancellationToken)
             },
             cancellationToken);
 
@@ -288,6 +292,14 @@ public partial class InboundActionOrchestrator : IInboundActionOrchestrator
                 $"{char.ToUpperInvariant(absenceKind[0])}{absenceKind[1..]} wish recorded automatically: {result.Message}" +
                 (capacity.Evaluated ? Environment.NewLine + capacity.Note : string.Empty))
             : new InboundActionOutcome(false, $"Automatic placeholder failed: {result.Message}. {suggestion}");
+    }
+
+    internal async Task<string> BuildBreakInformationAsync(InboundSource source, CancellationToken cancellationToken)
+    {
+        var companyZone = await _companyClock.GetTimeZoneAsync(cancellationToken);
+        var receivedLocal = TimeZoneInfo.ConvertTimeFromUtc(
+            DateTime.SpecifyKind(source.ReceivedAt, DateTimeKind.Utc), companyZone);
+        return $"From {source.Channel}, received {receivedLocal.ToString(DateTimeFormats.IsoDate, System.Globalization.CultureInfo.InvariantCulture)}";
     }
 
     private async Task<InboundActionOutcome> HandleDayOffWishAsync(

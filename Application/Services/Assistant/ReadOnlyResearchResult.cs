@@ -8,4 +8,5 @@ public record ReadOnlyResearchResult(
     int ToolCallCount,
     IReadOnlyList<string> ToolsUsed,
     bool ModelAvailable,
-    bool ContainsExternalContent = false);
+    bool ContainsExternalContent = false,
+    bool ContainsThirdPartyContent = false);

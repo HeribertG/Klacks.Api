@@ -3,7 +3,8 @@
 /// <summary>
 /// Risk decisions for one plan step, taken from the skill's risk class and never from an LLM-supplied flag on the step:
 /// whether the step must pause for approval at the run's autonomy level (PlanStepApprovalPolicy; a skill without a
-/// registered descriptor always pauses), and whether its verify skill is a registered READ-ONLY catalogue skill.
+/// registered descriptor always pauses; a step that would run unasked also pauses once an earlier step of the plan read
+/// third-party text, ThirdPartyContentEscalation), and whether its verify skill is a registered READ-ONLY catalogue skill.
 /// </summary>
 /// <param name="skillRegistry">Resolves the step's and the verify skill's descriptors</param>
 /// <param name="riskClassifier">Classifies a descriptor into its SkillRiskClass</param>
@@ -23,6 +24,9 @@ internal sealed class PlanStepRiskGate
     private const string VerifySkillNotReadOnlyMessage =
         "Verify skill '{0}' of step '{1}' is classified {2}, but a verify step must be read-only; the plan "
         + "was stopped before the step ran.";
+
+    private static readonly string[] PinRelevantParameters =
+        [PinnedMemoryWriteRule.PinParameter, PinnedMemoryWriteRule.CategoryParameter];
 
     private readonly ISkillRegistry _skillRegistry;
     private readonly ISkillRiskClassifier _riskClassifier;
@@ -66,7 +70,7 @@ internal sealed class PlanStepRiskGate
                 CultureInfo.InvariantCulture, VerifySkillNotReadOnlyMessage, step.VerifySkill, step.Skill, riskClass);
     }
 
-    public bool RequiresApproval(PlanStep step, AutonomyLevel autonomyLevel)
+    public bool RequiresApproval(PlanStep step, AutonomyLevel autonomyLevel, bool thirdPartyContentSeen)
     {
         var descriptor = _skillRegistry.GetSkillByName(step.Skill);
         if (descriptor == null)
@@ -74,6 +78,47 @@ internal sealed class PlanStepRiskGate
             return true;
         }
 
-        return PlanStepApprovalPolicy.RequiresApproval(_riskClassifier.Classify(descriptor), autonomyLevel);
+        var riskClass = _riskClassifier.Classify(descriptor);
+        var literalParameters = LiteralParameters(step);
+        return PlanStepApprovalPolicy.RequiresApproval(riskClass, autonomyLevel)
+            || ThirdPartyContentEscalation.ShouldHold(step.Skill, literalParameters, riskClass, thirdPartyContentSeen)
+            || MayWritePin(step, literalParameters);
     }
+
+    /// <summary>
+    /// A memory write of a plan step needs approval when it pins (PinnedMemoryWriteRule, the same rule the chat gate
+    /// uses) and also when the pin flag or the category is still a "$prev." placeholder, because the value that will run
+    /// is not known yet at this point. Parameter names match case-insensitively, as the resolved parameters do.
+    /// </summary>
+    /// <param name="step">Step about to run</param>
+    /// <param name="literalParameters">The step's parameters without null values, names compared case-insensitively</param>
+    private static bool MayWritePin(PlanStep step, Dictionary<string, object> literalParameters)
+    {
+        if (!PinnedMemoryWriteRule.CanWritePin(step.Skill))
+        {
+            return false;
+        }
+
+        return HasPinRelevantPlaceholder(literalParameters)
+            || PinnedMemoryWriteRule.WritesPin(step.Skill, literalParameters);
+    }
+
+    private static Dictionary<string, object> LiteralParameters(PlanStep step)
+    {
+        var literalParameters = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (name, value) in step.Params)
+        {
+            if (value is not null)
+            {
+                literalParameters[name] = value;
+            }
+        }
+
+        return literalParameters;
+    }
+
+    private static bool HasPinRelevantPlaceholder(Dictionary<string, object> parameters) =>
+        PinRelevantParameters.Any(name => parameters.TryGetValue(name, out var value)
+            && value is string text
+            && text.StartsWith(PlanStepPlaceholderResolver.PrevPlaceholderPrefix, StringComparison.Ordinal));
 }

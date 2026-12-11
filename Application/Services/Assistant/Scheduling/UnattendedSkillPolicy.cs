@@ -8,7 +8,8 @@
 /// unrecognised risk class is refused rather than waved through, and every remaining class has to clear
 /// an autonomy threshold that is stricter than the interactive one. An irreversible skill is refused
 /// outright unless a scheduled task carries an explicit per-task opt-in; the proactive heartbeat has no
-/// such opt-in and therefore never runs an irreversible skill. confirm_pending_action is refused by name before
+/// such opt-in and therefore never runs an irreversible skill. A memory write that pins (PinnedMemoryWriteRule) is
+/// refused like a sensitive skill, and so is a memory-writing skill whose arguments the caller did not hand over. confirm_pending_action is refused by name before
 /// anything else, on every path and at every level: redeeming a held action's token in the background would run that
 /// action without the user ever answering.
 ///
@@ -24,6 +25,7 @@ using Klacks.Api.Domain.Constants;
 using Klacks.Api.Domain.Enums;
 using Klacks.Api.Domain.Interfaces.Assistant;
 using Klacks.Api.Domain.Models.Assistant;
+using Klacks.Api.Domain.Services.Assistant;
 
 namespace Klacks.Api.Application.Services.Assistant.Scheduling;
 
@@ -64,6 +66,12 @@ public sealed class UnattendedSkillPolicy : IUnattendedSkillPolicy
             return UnattendedSkillDecision.Deny(
                 $"Skill '{request.SkillName}' no longer exists, so there is nothing left to run.",
                 UnattendedDenyReason.UnknownSkill);
+        }
+
+        if (PinnedMemoryWriteRule.CanWritePin(request.SkillName)
+            && (request.Parameters is null || PinnedMemoryWriteRule.WritesPin(request.SkillName, request.Parameters)))
+        {
+            return DenySensitive(request.SkillName);
         }
 
         var riskClass = _classifier.Classify(descriptor);

@@ -70,6 +70,7 @@ internal sealed class PlanStepRunner
 
         var skillResult = await _invoker.ExecuteStepAsync(step, run.StepResults, run.StepContext, cancellationToken);
         run.StepResults[step.Order] = skillResult.Data;
+        run.RecordThirdPartyContent(step.Skill, skillResult.ContainsThirdPartyContent);
 
         if (!skillResult.Success)
         {
@@ -111,7 +112,7 @@ internal sealed class PlanStepRunner
             return true;
         }
 
-        if (run.BypassApproval || !_riskGate.RequiresApproval(step, run.AutonomyLevel))
+        if (run.BypassApproval || !_riskGate.RequiresApproval(step, run.AutonomyLevel, run.ThirdPartyContentSeen))
         {
             return false;
         }

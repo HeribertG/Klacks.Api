@@ -4,6 +4,7 @@ using Klacks.Api.Domain.Attributes;
 using Klacks.Api.Domain.Constants;
 using Klacks.Api.Domain.Interfaces.Assistant;
 using Klacks.Api.Domain.Models.Assistant;
+using Klacks.Api.Domain.Services.Assistant;
 using Klacks.Api.Domain.Services.Assistant.Skills.Implementations;
 
 namespace Klacks.Api.Application.Skills;
@@ -34,13 +35,12 @@ public class AddAiMemorySkill : BaseSkillImplementation
         var content = GetRequiredString(parameters, "content");
         var category = GetParameter<string>(parameters, "category", MemoryCategories.LearnedFact)!;
         var importance = GetParameter<int?>(parameters, "importance", AgentMemoryDefaults.DefaultImportance) ?? AgentMemoryDefaults.DefaultImportance;
-        var isPinnedExplicit = GetParameter<bool?>(parameters, "isPinned");
         var tagsStr = GetParameter<string>(parameters, "tags");
 
         importance = Math.Clamp(importance, AgentMemoryDefaults.MinImportance, AgentMemoryDefaults.MaxImportance);
 
         var isCompanyInvariant = MemoryCategories.IsCompanyInvariant(category);
-        var isPinned = isPinnedExplicit ?? isCompanyInvariant;
+        var isPinned = PinnedMemoryWriteRule.ResolveCompanyPin(parameters);
 
         if (isCompanyInvariant && isPinned && importance < MemoryCategories.CompanyInvariantPinnedImportance)
         {

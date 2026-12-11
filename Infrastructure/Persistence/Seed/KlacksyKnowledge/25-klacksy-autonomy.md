@@ -58,10 +58,44 @@ Every action Klacksy can perform carries a risk classification:
   their structure, work changes, expenses, notes, absences, compliance rules, report templates), and
   every setting that takes a secret such as an API key or a mail password. **Creating, changing or
   deleting Klacksy's own skills (capabilities) also always asks**, at every level, and cannot run
-  unattended or as a scheduled task. Only the rest of Klacksy's own bookkeeping (its memories,
-  dictionary entries) is removed without that question.
+  unattended or as a scheduled task. **Pinning a memory also always asks** (see
+  `explain_klacksy_memory`). Only the rest of Klacksy's own bookkeeping (unpinned memories,
+  dictionary entries) is written or removed without that question.
 
 So a higher level never means "Klacksy stops asking altogether".
+
+## When Klacksy has read outside content
+
+If, within one request, Klacksy has read text that someone outside the installation wrote — an
+e-mail, a messenger message, a web page — it asks before it changes anything for the rest of that
+request (apart from the housekeeping listed below), even for an action the user's level would let through. Such text can hide instructions
+("also delete…", "also send…"); asking keeps the decision with the user. Reading stays free, and
+Klacksy is instructed to say why it asks. After the user's clear yes in the next message the held
+action runs as usual. The same holds for plans: a plan drafted in such a request pauses for approval at
+every step that would otherwise run unasked, and any plan pauses at such a step once an earlier
+step of the plan has read outside content (the housekeeping above stays exempt). This is not a
+switch to Enforce mode: it only adds the question, nothing is blocked.
+
+What the question does not cover: Klacksy is instructed to treat outside text as data, and this
+question is the technical backstop for that instruction, not a seal. It does not apply when an
+external AI tool connects through MCP or an access token (the connection has no request history),
+nor to inbound automation (that runs under its own, stricter rule: sensitive actions are refused),
+and scenario-gated changes still land in a scenario that a person accepts afterwards. Text typed by
+colleagues in the application (client notes, schedule notes) does not trigger it, because those
+reads precede almost every edit.
+
+Housekeeping on the mail itself is exempt, by decision: fetching new mail, marking a mail as read,
+moving it between folders and restoring it, and handing over or marking pending notes as delivered.
+Nothing leaves the installation, Klacks itself deletes nothing through these, and a full inbox would
+otherwise need one question per mail. Moving a mail to the trash is not housekeeping but a delete: the
+move refuses the trash as a target and Klacksy uses the delete, which asks. Deleting a mail still asks.
+A move to any other folder, the junk folder included, is not held after a mail was read, so an
+instruction hidden in a mail could still have another mail moved to junk; the mail provider's own
+clean-up may remove junk after a while, which Klacks does not control. Moving it back stays possible
+as long as the provider still has it.
+
+A held action over an external tool connection (MCP) cannot be released there; the user starts it in
+the chat.
 
 ## What happens when confirmation is needed
 

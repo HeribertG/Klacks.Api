@@ -503,19 +503,27 @@ public class SkillExecutorService : ISkillExecutor
 
     /// <summary>
     /// Taints the result of a skill listed in UntrustedSkillOutputs so its external content stays framed as
-    /// untrusted even when a wrapper skill relays it under its own name. An existing taint is never cleared,
-    /// because a wrapper (confirm_pending_action) returns the already tainted result of the inner skill.
+    /// untrusted even when a wrapper skill relays it under its own name, and additionally marks a result of the
+    /// third-party tier (UntrustedSkillOutputs.IsThirdPartyAuthored) so the chat turn can hold later mutating calls.
+    /// An existing taint is never cleared, because a wrapper (confirm_pending_action) returns the already tainted
+    /// result of the inner skill.
     /// </summary>
     /// <param name="skillName">Canonical name of the skill that produced the result.</param>
     /// <param name="result">Result as returned by the skill.</param>
     private static SkillResult MarkExternalContent(string skillName, SkillResult result)
     {
-        if (result.ContainsExternalContent || !UntrustedSkillOutputs.Contains(skillName))
+        var markThirdParty = !result.ContainsThirdPartyContent && UntrustedSkillOutputs.IsThirdPartyAuthored(skillName);
+        var markExternal = !result.ContainsExternalContent && UntrustedSkillOutputs.Contains(skillName);
+        if (!markThirdParty && !markExternal)
         {
             return result;
         }
 
-        return result with { ContainsExternalContent = true };
+        return result with
+        {
+            ContainsExternalContent = result.ContainsExternalContent || markExternal,
+            ContainsThirdPartyContent = result.ContainsThirdPartyContent || markThirdParty
+        };
     }
 
     /// <summary>

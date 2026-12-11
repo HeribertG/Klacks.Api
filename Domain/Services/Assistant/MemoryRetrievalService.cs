@@ -5,7 +5,9 @@
 /// silently expands into any remaining per-turn slots with 1-hop memory-relation neighbours of the
 /// hybrid matches. Parallelizes embedding generation with DB queries for lower latency. Returns the
 /// ids of every memory it injected alongside the rendered text, so a same-turn get_ai_memories call
-/// can avoid re-surfacing the same content.
+/// can avoid re-surfacing the same content. Every entry is rendered as one neutralized line inside a block that carries a
+/// data notice (MemoryPromptMarkers, ToolResultSanitizer.ToSingleLine): memory text is typed by users, extracted from
+/// chats and can be company-wide, so it is facts for the model and never an instruction channel.
 /// </summary>
 /// <param name="memoryRepository">Repository for agent memory queries and access tracking</param>
 /// <param name="embeddingService">Service for generating text embeddings</param>
@@ -21,6 +23,7 @@
 /// <param name="logger">Logger for warning on access count update and expansion failures</param>
 
 using System.Text;
+using Klacks.Api.Domain.Constants;
 using Klacks.Api.Domain.Interfaces.Assistant;
 using Klacks.Api.Domain.Models.Assistant;
 
@@ -137,37 +140,38 @@ public class MemoryRetrievalService : IMemoryRetrievalService
 
         var sb = new StringBuilder();
         sb.AppendLine();
-        sb.AppendLine("=== PERSISTENT KNOWLEDGE ===");
+        sb.AppendLine(MemoryPromptMarkers.BlockHeader);
+        sb.AppendLine(MemoryPromptMarkers.DataNotice);
 
         var pinnedTaken = pinnedMemories.Take(maxPinnedMemories).ToList();
         if (pinnedTaken.Count > 0)
         {
-            sb.AppendLine("[PINNED]");
+            sb.AppendLine(MemoryPromptMarkers.PinnedSection);
             foreach (var m in pinnedTaken)
             {
-                sb.AppendLine($"- [{m.Category}] {m.Key}: {Cap(m.Content)}");
+                sb.AppendLine(RenderEntry(m.Category, m.Key, m.Content));
             }
         }
 
         if (searchResults.Count > 0)
         {
-            sb.AppendLine("[RELEVANT]");
+            sb.AppendLine(MemoryPromptMarkers.RelevantSection);
             foreach (var m in searchResults)
             {
-                sb.AppendLine($"- [{m.Category}] {m.Key}: {Cap(m.Content)}");
+                sb.AppendLine(RenderEntry(m.Category, m.Key, m.Content));
             }
         }
 
         if (expansionMemories.Count > 0)
         {
-            sb.AppendLine("[RELATED]");
+            sb.AppendLine(MemoryPromptMarkers.RelatedSection);
             foreach (var m in expansionMemories)
             {
-                sb.AppendLine($"- [{m.Category}] {m.Key}: {Cap(m.Content)}");
+                sb.AppendLine(RenderEntry(m.Category, m.Key, m.Content));
             }
         }
 
-        sb.AppendLine("============================");
+        sb.AppendLine(MemoryPromptMarkers.BlockFooter);
 
         var injectedIds = pinnedTaken.Select(m => m.Id)
             .Concat(searchResults.Select(r => r.Id))
@@ -176,6 +180,17 @@ public class MemoryRetrievalService : IMemoryRetrievalService
 
         return new MemoryRetrievalResult(sb.ToString(), injectedIds);
     }
+
+    /// <summary>
+    /// One memory as one line of the block: category, key and content are each neutralized to a single line with the
+    /// block's delimiters escaped (ToolResultSanitizer.ToSingleLine), and only then is the content capped, so a cap
+    /// cannot be outgrown by the replacement of a forged delimiter.
+    /// </summary>
+    /// <param name="category">Memory category</param>
+    /// <param name="key">Memory key</param>
+    /// <param name="content">Memory text</param>
+    private static string RenderEntry(string category, string key, string content) =>
+        $"- [{ToolResultSanitizer.ToSingleLine(category)}] {ToolResultSanitizer.ToSingleLine(key)}: {Cap(ToolResultSanitizer.ToSingleLine(content))}";
 
     private static string Cap(string content)
     {

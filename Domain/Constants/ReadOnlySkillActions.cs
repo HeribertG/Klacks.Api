@@ -19,7 +19,7 @@ public static class ReadOnlySkillActions
 
     public const string AbsentAction = "";
 
-    public const string PendingNotesRead = "read";
+    public const string PendingNotesRead = PendingNotesActions.Read;
 
     private static readonly IReadOnlyDictionary<string, IReadOnlySet<string>> Catalogue =
         new Dictionary<string, IReadOnlySet<string>>(StringComparer.OrdinalIgnoreCase)

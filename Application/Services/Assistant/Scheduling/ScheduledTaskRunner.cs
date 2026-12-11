@@ -177,12 +177,14 @@ public sealed class ScheduledTaskRunner : IScheduledTaskRunner
 
         var ownerPermissions = Permissions.ExpandRoles(token.Roles);
         var autonomyLevel = await GetAutonomyLevelAsync(task.OwnerUserId, cancellationToken);
+        var parameters = ParseParameters(task.ParametersJson);
         var decision = _unattendedPolicy.Decide(new UnattendedSkillRequest(
             task.SkillName,
             ownerPermissions,
             autonomyLevel,
             UnattendedExecutionKind.ScheduledTask,
-            task.AllowIrreversibleUnattended));
+            task.AllowIrreversibleUnattended,
+            parameters));
 
         if (!decision.Allowed)
         {
@@ -213,7 +215,7 @@ public sealed class ScheduledTaskRunner : IScheduledTaskRunner
         var invocation = new SkillInvocation
         {
             SkillName = task.SkillName,
-            Parameters = ParseParameters(task.ParametersJson)
+            Parameters = parameters
         };
 
         SkillResult result;

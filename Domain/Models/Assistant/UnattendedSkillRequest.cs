@@ -8,6 +8,7 @@
 /// <param name="AutonomyLevel">Autonomy level of that owner, read fresh at run time.</param>
 /// <param name="ExecutionKind">Which background path is asking; only ScheduledTask honours the opt-in below.</param>
 /// <param name="AllowIrreversibleUnattended">Per-task opt-in that lets an irreversible skill run unattended; ignored outside ScheduledTask.</param>
+/// <param name="Parameters">Arguments the run will use; null when the caller has none to judge (a memory-writing skill without them is refused, see PinnedMemoryWriteRule).</param>
 
 using Klacks.Api.Domain.Enums;
 
@@ -18,4 +19,5 @@ public sealed record UnattendedSkillRequest(
     IReadOnlyList<string> OwnerPermissions,
     AutonomyLevel AutonomyLevel,
     UnattendedExecutionKind ExecutionKind,
-    bool AllowIrreversibleUnattended);
+    bool AllowIrreversibleUnattended,
+    Dictionary<string, object>? Parameters = null);

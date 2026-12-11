@@ -72,6 +72,13 @@ a suggestion.
 separate acceptance before it touches the real schedule, and only runs when the employee sits in
 exactly one group with exactly one matching absence type (by name, e.g. "krank"/"sick").
 
+A vacation (or training) request that is executed is stored as an absence entry whose information text says only
+that it came from an e-mail (or messenger) and on which day it was received, for example "From Email, received
+2026-07-03" (the day in the company's time zone). The mail's subject and the sender's name are deliberately not
+copied there: text written by outsiders is kept out of the planning data, because that field is read back later
+as if a planner had typed it and could steer Klacksy. The mail itself stays in the inbox, so the subject and
+sender are still found there. Absence entries made before this change may still carry the old subject text.
+
 ## What always happens regardless
 
 Every planner and admin gets a summary of the email either way — live in chat if connected,

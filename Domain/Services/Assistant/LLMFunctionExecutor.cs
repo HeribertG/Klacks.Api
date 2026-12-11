@@ -127,6 +127,7 @@ public class LLMFunctionExecutor
                     allUiPassthrough = false;
 
                 var result = await ExecuteFunctionAsync(context, call, stopToken);
+                MarkTurnWhenSkillReadsThirdPartyText(context, call.FunctionName);
                 call.Result = result;
                 if (!string.IsNullOrEmpty(result))
                 {
@@ -139,6 +140,7 @@ public class LLMFunctionExecutor
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error executing function {FunctionName}", call.FunctionName.ForLog());
+                MarkTurnWhenSkillReadsThirdPartyText(context, call.FunctionName);
                 results.Add($"Error executing {call.FunctionName}: {ex.Message}");
                 call.Success = false;
                 allUiPassthrough = false;
@@ -326,6 +328,10 @@ public class LLMFunctionExecutor
         }
 
         ApplyBridgeOutcome(call, result);
+        if (result.ContainsThirdPartyContent)
+        {
+            context.ThirdPartyContentSeen = true;
+        }
 
         if (result.Success)
         {
@@ -346,6 +352,21 @@ public class LLMFunctionExecutor
 
         call.ResultKind = LLMFunctionResultKind.Error;
         return $"Error: {result.Message}";
+    }
+
+    /// <summary>
+    /// Marks the turn after a call of a skill whose result is third-party text by its name, also when the call threw, so
+    /// an exception after the skill already read the text cannot leave the turn unmarked. Never before the call: the
+    /// skills of that tier include mutating ones (move_email_to_folder, delete_email), which must not hold themselves.
+    /// </summary>
+    /// <param name="context">The turn's context that carries the mark</param>
+    /// <param name="skillName">Skill name after alias resolution</param>
+    private static void MarkTurnWhenSkillReadsThirdPartyText(LLMContext context, string skillName)
+    {
+        if (UntrustedSkillOutputs.IsThirdPartyAuthored(skillName))
+        {
+            context.ThirdPartyContentSeen = true;
+        }
     }
 
     private static SkillExecutionContext BuildSkillContext(LLMContext context)
@@ -370,7 +391,8 @@ public class LLMFunctionExecutor
             ProviderId = context.ProviderId,
             ModelId = context.ModelId,
             CappedChannel = context.CappedChannel,
-            ExplainDepth = context.ExplainDepth
+            ExplainDepth = context.ExplainDepth,
+            ThirdPartyContentSeenInTurn = context.ThirdPartyContentSeen
         };
     }
 

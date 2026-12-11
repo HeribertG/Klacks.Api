@@ -35,6 +35,15 @@ public class LLMContext
     /// </summary>
     public Guid? TurnId { get; set; }
 
+    /// <summary>
+    /// True once a tool result of THIS turn carried text written by a third party outside the installation
+    /// (UntrustedSkillOutputs.IsThirdPartyAuthored, or a wrapper relaying it). Set by LLMFunctionExecutor after each
+    /// call, also after a call that threw, so a failing call cannot hide it. Copied onto every SkillExecutionContext of
+    /// the turn; the autonomy gate then asks before any later mutating call. The context lives for exactly one chat
+    /// turn on both chat loops.
+    /// </summary>
+    public bool ThirdPartyContentSeen { get; set; }
+
     public string? ModelId { get; set; }
 
     /// <summary>

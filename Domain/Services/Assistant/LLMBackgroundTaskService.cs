@@ -15,7 +15,9 @@ namespace Klacks.Api.Domain.Services.Assistant;
 /// Service for asynchronous background tasks after LLM interactions (compaction, memory extraction,
 /// learning case collection, trajectory capture and — only on a failed skill call — reflection), plus
 /// standalone triggers for callers outside the post-turn hook: task-boundary compaction (e.g. AgentPlan
-/// completion) and reflection (e.g. a user correction arriving later).
+/// completion) and reflection (e.g. a user correction arriving later). A turn that read third-party text
+/// (LLMContext.ThirdPartyContentSeen) writes no automatic memory and no failure lesson: both would store text chosen by
+/// the outside author, ungated, into what later turns read as knowledge.
 /// </summary>
 /// <param name="_scopeFactory">Factory for creating new DI scopes for background tasks</param>
 /// <param name="_logger">Logger for error tracking of fire-and-forget tasks</param>
@@ -65,7 +67,7 @@ public class LLMBackgroundTaskService : ILLMBackgroundTaskService
         // drawn from a successful turn is noise that later comes back as a rule. A confirmation
         // prompt sets Success=false without being a failure, so it must not count as one here.
         var failedCalls = SelectFailedCalls(allFunctionCalls);
-        if (failedCalls.Count > 0)
+        if (failedCalls.Count > 0 && !context.ThirdPartyContentSeen)
         {
             TriggerReflection(BuildFailureReflection(agent.Id, context, failedCalls));
         }
@@ -100,10 +102,13 @@ public class LLMBackgroundTaskService : ILLMBackgroundTaskService
     private void RunAnswerTextTasks(
         Agent agent, LLMContext context, string responseContent, List<LLMFunctionCall> allFunctionCalls)
     {
-        RunDetached<IAutoMemoryExtractionService>(
-            autoMemoryExtraction => autoMemoryExtraction.ExtractAndStoreMemoriesAsync(
-                agent.Id, context.Message, responseContent, context.UserId),
-            "Fire-and-forget auto memory extraction failed for agent {AgentId}", agent.Id);
+        if (!context.ThirdPartyContentSeen)
+        {
+            RunDetached<IAutoMemoryExtractionService>(
+                autoMemoryExtraction => autoMemoryExtraction.ExtractAndStoreMemoriesAsync(
+                    agent.Id, context.Message, responseContent, context.UserId),
+                "Fire-and-forget auto memory extraction failed for agent {AgentId}", agent.Id);
+        }
 
         RunDetached<ISkillLearningCaseCollector>(
             caseCollector => caseCollector.CollectFromTurnAsync(new SkillLearningTurn(

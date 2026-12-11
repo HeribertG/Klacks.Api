@@ -3,12 +3,16 @@
 /// <summary>
 /// Moves a received email into another folder — also the way to mark an email as spam
 /// (move to the junk folder) or as not-spam (move back to the inbox). Accepts the special
-/// aliases "inbox", "junk"/"spam" and "trash", which are resolved to the mailbox's real
-/// IMAP folder names; any other value is used as a literal folder name. The move is
+/// aliases "inbox" and "junk"/"spam", which are resolved to the mailbox's real IMAP folder
+/// names; any other value is used as a literal folder name. The trash is not a target: moving
+/// a mail there, by the alias "trash" or by the literal IMAP name of the trash folder in any
+/// letter case, is a delete and is refused with a pointer to delete_email, which asks for
+/// confirmation (the autonomy gate exempts this skill from its hold after outside content was
+/// read, so this refusal is the only path to the trash besides delete_email). The move is
 /// verified by re-reading the email afterwards.
 /// </summary>
 /// <param name="emailId">Required. UUID of the email (from list_emails).</param>
-/// <param name="folder">Required. Target folder: "inbox", "junk"/"spam", "trash" or a literal folder name from list_email_folders.</param>
+/// <param name="folder">Required. Target folder: "inbox", "junk"/"spam" or a literal folder name from list_email_folders; never the trash.</param>
 
 using Klacks.Api.Application.Commands.Email;
 using Klacks.Api.Application.Queries.Email;
@@ -25,6 +29,8 @@ namespace Klacks.Api.Application.Skills;
 public class MoveEmailToFolderSkill : BaseSkillImplementation
 {
     private const string SpamAlias = "spam";
+    private const string TrashMoveRefusedMessage =
+        "Moving to the trash is a delete; use delete_email, which asks for confirmation.";
 
     private readonly IMediator _mediator;
     private readonly IEmailFolderRepository _folderRepository;
@@ -53,6 +59,12 @@ public class MoveEmailToFolderSkill : BaseSkillImplementation
         if (resolveError != null)
         {
             return SkillResult.Error(resolveError);
+        }
+
+        var trashFolder = await _folderRepository.GetImapNameBySpecialUseAsync(FolderSpecialUse.Trash);
+        if (!string.IsNullOrEmpty(trashFolder) && string.Equals(targetFolder, trashFolder, StringComparison.OrdinalIgnoreCase))
+        {
+            return SkillResult.Error(TrashMoveRefusedMessage);
         }
 
         if (string.Equals(email.Folder, targetFolder, StringComparison.OrdinalIgnoreCase))
@@ -100,7 +112,7 @@ public class MoveEmailToFolderSkill : BaseSkillImplementation
             {
                 return (null,
                     $"Folder '{normalized}' does not exist. Use list_email_folders to see the available folders, " +
-                    "or use the aliases inbox / junk / trash.");
+                    "or use the aliases inbox / junk.");
             }
 
             return (normalized, null);

@@ -27,6 +27,16 @@ public record SkillExecutionContext
     public string? ModelId { get; init; }
     public string? SessionId { get; init; }
     public bool BypassAutonomyGate { get; init; }
+
+    /// <summary>
+    /// Whether the chat turn this call belongs to has already read text written by a third party outside the
+    /// installation (web page, e-mail sender, messenger correspondent), taken from LLMContext.ThirdPartyContentSeen
+    /// by LLMFunctionExecutor on every call of a chat turn. True makes the autonomy gate hold a mutating call that
+    /// would otherwise run unasked; false means the turn tracked it and saw none. Null means "not a tracked chat
+    /// turn": MCP, REST skill endpoints, the execute-function endpoints and the learning replay, which keep the
+    /// risk-class decision alone. Never filled from the LLM's parameter dictionary.
+    /// </summary>
+    public bool? ThirdPartyContentSeenInTurn { get; init; }
     public bool SupportsUiActions { get; init; }
 
     /// <summary>

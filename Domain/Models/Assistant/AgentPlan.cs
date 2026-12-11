@@ -16,7 +16,9 @@
 /// <param name="Origin">Where the plan came from; see AgentPlanOrigin. Defaults to UserGoal, since
 /// every plan before Phase 3 of the self-directed-goals feature was created from a human-formulated
 /// goal. A plan drafted from an approved GoalCandidate (self-reflection) is stamped SelfReflection so
-/// Phase 4 can treat it differently from one a user started directly in chat or via the REST API.</param>
+/// Phase 4 can treat it differently from one a user started directly in chat or via the REST API. A plan drafted in
+/// a chat turn that had already read third-party text is stamped UserGoalAfterThirdPartyContent; it is a user goal in
+/// every other respect, but its run starts with the third-party mark set (PlanRun).</param>
 
 using Klacks.Api.Domain.Common;
 using Klacks.Api.Domain.Constants;

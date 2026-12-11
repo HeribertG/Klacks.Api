@@ -223,7 +223,7 @@ public class ContextAssemblyPipeline
         volatileSb.AppendLine("[LESSONS] Earlier attempts with tools in your current tool set went wrong; apply these lessons:");
         foreach (var lesson in lessons)
         {
-            volatileSb.AppendLine($"- [{lesson.Key}] {lesson.Content}");
+            volatileSb.AppendLine($"- [{ToolResultSanitizer.ToSingleLine(lesson.Key)}] {ToolResultSanitizer.ToSingleLine(lesson.Content)}");
         }
 
         volatileSb.AppendLine();

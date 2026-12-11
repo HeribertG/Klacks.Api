@@ -72,6 +72,7 @@ public class LLMSkillBridge : ILLMSkillBridge
             UiActionParameters = result.UiActionParameters,
             UiActionTrackingId = result.UiActionTrackingId,
             ContainsExternalContent = result.ContainsExternalContent,
+            ContainsThirdPartyContent = result.ContainsThirdPartyContent,
             ConfirmationToken = result.Type == SkillResultType.Confirmation
                 && result.Metadata?.GetValueOrDefault(SkillResultMetadataKeys.ConfirmationToken) is string token
                     ? token

@@ -50,7 +50,8 @@ public class RunAnalysisSkill : BaseSkillImplementation
 
         return SkillResult.SuccessResult(summary, research.Synthesis) with
         {
-            ContainsExternalContent = research.ContainsExternalContent
+            ContainsExternalContent = research.ContainsExternalContent,
+            ContainsThirdPartyContent = research.ContainsThirdPartyContent
         };
     }
 }

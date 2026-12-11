@@ -13,6 +13,7 @@ using Klacks.Api.Domain.Attributes;
 using Klacks.Api.Domain.Constants;
 using Klacks.Api.Domain.Interfaces.Assistant;
 using Klacks.Api.Domain.Models.Assistant;
+using Klacks.Api.Domain.Services.Assistant;
 using Klacks.Api.Domain.Services.Assistant.Skills.Implementations;
 
 namespace Klacks.Api.Application.Skills;
@@ -46,7 +47,7 @@ public class AddPersonalMemorySkill : BaseSkillImplementation
             ? requestedCategory
             : MemoryCategories.UserInfo;
         var importance = Math.Clamp(GetParameter<int?>(parameters, "importance", AgentMemoryDefaults.DefaultImportance) ?? AgentMemoryDefaults.DefaultImportance, AgentMemoryDefaults.MinImportance, AgentMemoryDefaults.MaxImportance);
-        var isPinned = GetParameter<bool?>(parameters, "isPinned") ?? false;
+        var isPinned = PinnedMemoryWriteRule.ResolvePersonalPin(parameters);
         var tagsStr = GetParameter<string>(parameters, "tags");
 
         var agent = await _agentRepository.GetDefaultAgentAsync(cancellationToken);
