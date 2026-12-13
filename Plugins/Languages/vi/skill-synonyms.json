@@ -1263,6 +1263,13 @@
     "dữ liệu cá nhân có được gửi đến openai không",
     "có thể tắt giả danh hóa không"
   ],
+  "explain_klara_payroll_connector": [
+    "gửi giờ lương tới klara",
+    "kết nối lương klara",
+    "tại sao dòng klara bị chặn",
+    "lần gửi klara chưa chắc chắn",
+    "khóa api klara"
+  ],
   "explain_scenario_variant_keys": [
     "khóa trong kịch bản là gì",
     "lập kế hoạch ca làm chưa ràng buộc",

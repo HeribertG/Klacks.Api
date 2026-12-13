@@ -13,6 +13,7 @@ using Klacks.Api.Domain.Models.Imports;
 using Klacks.Api.Domain.Models.Assistant;
 using Klacks.Api.Domain.Models.Assistant.Escalation;
 using Klacks.Api.Domain.Models.Exports;
+using Klacks.Api.Domain.Models.Exports.Klara;
 using Klacks.Api.Domain.Models.Schedules;
 using Klacks.Api.Domain.Models.Scheduling;
 using Klacks.Api.Domain.Models.Settings;
@@ -154,6 +155,10 @@ public class DataBaseContext : IdentityDbContext
     public DbSet<ExportLogItem> ExportLogItem { get; set; }
 
     public DbSet<ExportFormatOverride> ExportFormatOverride { get; set; }
+
+    public DbSet<KlaraSendRun> KlaraSendRun { get; set; }
+
+    public DbSet<KlaraSendLedgerEntry> KlaraSendLedgerEntry { get; set; }
 
     public DbSet<SealedDay> SealedDay { get; set; }
 

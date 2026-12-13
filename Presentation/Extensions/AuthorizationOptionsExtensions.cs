@@ -29,6 +29,8 @@ public static class AuthorizationOptionsExtensions
             policy => policy.RequirePermission(Permissions.CanManageAccessTokens));
         options.AddPolicy(AuthorizationPolicies.RequireScheduleEditing,
             policy => policy.RequirePermission(Permissions.CanEditSchedule));
+        options.AddPolicy(AuthorizationPolicies.RequireKlaraPayrollConnector,
+            policy => policy.RequirePermission(Permissions.CanSendPayrollToKlara));
 
         return options;
     }

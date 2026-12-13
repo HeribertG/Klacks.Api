@@ -8,7 +8,7 @@ namespace Klacks.Api.Application.Constants;
 /// Setting keys that must not be written on the public Playground: the DeepL key, every STT and TTS provider key and
 /// the STT engine / TTS provider choice, the local voice address and its licence consent keys, plus the update channel and the pinned update version (the demo admin must not
 /// steer which release an updater would install), and the four OAuth connection settings (the demo admin must not change the trusted redirect list), and the outgoing and incoming
-/// mail server settings (a visitor must not point the server at a mail host of their choice: sending and mailbox polling would then run from the operator's address). Voice, output mode, thresholds, transcription model and all other settings
+/// mail server settings (a visitor must not point the server at a mail host of their choice: sending and mailbox polling would then run from the operator's address), and the KLARA payroll connector settings (key, number field, wage type mapping: the connector writes into a real payroll). Voice, output mode, thresholds, transcription model and all other settings
 /// are deliberately not listed because the UI and the app write them in normal operation.
 /// </summary>
 public static class PlaygroundBlockedSettingKeys
@@ -50,6 +50,9 @@ public static class PlaygroundBlockedSettingKeys
         Settings.APP_INCOMING_SERVER_SSL,
         Settings.APP_INCOMING_SERVER_FOLDER,
         Settings.APP_INCOMING_SERVER_POLL_INTERVAL,
+        Settings.KLARA_API_KEY,
+        Settings.KLARA_EMPLOYEE_NUMBER_FIELD,
+        Settings.KLARA_WAGE_TYPE_MAPPING,
     };
 
     public static bool IsBlocked(string? settingKey) => !string.IsNullOrEmpty(settingKey) && Keys.Contains(settingKey);

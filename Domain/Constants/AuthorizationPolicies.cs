@@ -27,4 +27,10 @@ public static class AuthorizationPolicies
     /// cancel and its job hub). Mirrors the gate of the skills start_autowizard, list_open_wizard_jobs and cancel_wizard_job.
     /// </summary>
     public const string RequireScheduleEditing = "RequireScheduleEditing";
+
+    /// <summary>
+    /// Requires <see cref="Permissions.CanSendPayrollToKlara"/>: every action of the KLARA payroll connector (settings,
+    /// connection test, dry run, send, clearing uncertain ledger rows).
+    /// </summary>
+    public const string RequireKlaraPayrollConnector = "RequireKlaraPayrollConnector";
 }

@@ -1280,6 +1280,13 @@
     "sendes personoplysninger til openai",
     "kan pseudonymisering slås fra"
   ],
+  "explain_klara_payroll_connector": [
+    "send løntimer til klara",
+    "klara lønforbindelse",
+    "hvorfor er klara-linjen blokeret",
+    "klara afsendelse usikker",
+    "klara api-nøgle"
+  ],
   "explain_scenario_variant_keys": [
     "hvad er en nøgle i et scenarie",
     "planlæg ikke-bindende vagter",

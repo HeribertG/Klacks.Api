@@ -1,156 +1,261 @@
 // Copyright (c) Heribert Gasparoli. SPDX-License-Identifier: AGPL-3.0-only
 
 /// <summary>
-/// Exports order data as a Banana Accounting (Banana Buchhaltung, Banana.ch SA) double-entry
-/// transaction import in Banana's own "Text file with column headers" format (Actions &gt; Import into
-/// accounting &gt; Transactions). Tab-separated, one header row of English NameXml column
-/// names followed by one row per booking: Date; Doc; DocOriginal; Description; AccountDebit;
-/// AccountCredit; Amount (German UI labels: Datum, Beleg, Originalbeleg, Beschreibung, KtSoll, KtHaben,
-/// Betrag). One row per WorkExportEntry. Expenses and allowances belong to the employee, not the customer,
-/// and are therefore not part of the order export.
+/// Formats employee-centric payroll data for the Time Sheet (Zeiterfassung) of Banana Accounting Plus (Banana.ch SA,
+/// Switzerland) as a ZIP with one tab-separated text file per employee and calendar year, named
+/// "banana-timesheet-&lt;IdNumber&gt;-&lt;yyyy&gt;.txt". The first line holds the case-sensitive Time Sheet Journal
+/// column names (NameXml) Date, TimeWork1, TimeSurchargeManual, TimeAbsenceSick, TimeAbsenceHoliday,
+/// TimeAbsenceService, TimeAbsenceOther and Notes; every following line is one date of that employee and year,
+/// carrying the sum of all entries of that date per column.
 /// </summary>
 /// <remarks>
-/// Spec source: Banana developer guide "Importing Data into Banana Accounting", sections "Text file
-/// with column headers" and "Import Double-entry transactions in CSV format"
-/// (https://www.banana.ch/doc/en/book/export/html/3713, mirrored at
-/// https://www.banana.ch/doc/pt-br/book/export/html/3713; overview https://www.banana.ch/doc7/en/node/3328).
-/// Confirmed directly from that spec: fields and column names are separated by the tab character;
-/// each line after a "\n" is a new record; the first line holds the column names, which are
-/// case-sensitive and must equal the English NameXml of the Transactions table columns (Date,
-/// Description, AccountDebit, AccountCredit, Amount, plus any further column such as DocOriginal);
-/// dates are yyyy-mm-dd; the decimal separator is "." with no thousands separator; the encoding should
-/// preferably be UTF-8 (the import dialog offers a "Unicode (UTF-8)" option), otherwise the local
-/// encoding. The column set Date/Doc/Description/AccountDebit/AccountCredit/Amount is taken verbatim
-/// from the spec's own example file; DocOriginal ("the document number, for example the invoice
-/// number") is one of the spec's suggested additional columns and carries the ERP order reference.
-/// Not stated by the spec and therefore chosen conservatively here: the file is UTF-8 without a BOM
-/// (so the first header cell reads exactly "Date"), records end with "\n" as documented, and no text
-/// qualifier/quoting is used because the spec defines none - tabs, CR and LF in free text are replaced
-/// by a space and double quotes by a single quote so a value can never split a record or be mistaken
-/// for a quoted field; CsvFormulaGuard is applied as in the other text formatters because such files
-/// are often opened in a spreadsheet first. No field-length limit is documented, so nothing is
-/// truncated. The spec does not distinguish Banana Accounting Plus from Banana 9 for this format; it
-/// has not been checked against a real import in either version.
-/// Klacks holds a Leistungsnachweis (hours), not monetary values, and has no chart of accounts. Like
-/// Sie4bSeExportFormatter, ZohoBooksAeExportFormatter, MoveinIlExportFormatter and BmdExportFormatter,
-/// Amount therefore carries the time quantity (WorkTime + Surcharges + hour-bearing changes), and the
-/// accounts are placeholders modelled on the Swiss KMU-Kontenrahmen that the customer must map to their own
-/// Banana chart before importing (the spec does not say how Banana treats an account missing from the chart):
-/// PlaceholderWagesAccount "5000" (Lohnaufwand, debit for worked time) and PlaceholderPayablesAccount "2210"
-/// (Sonstige kurzfristige Verbindlichkeiten, credit for every row). VatCode and
-/// AmountCurrency are not written (no VAT model, single accounting currency). Doc is a running
-/// booking number across all orders, starting at 1.
+/// Sources: Banana support answer of 2026-12-01 (hours belong in the Time Sheet, a CSV/TSV with the Time Sheet NameXml
+/// column names, one time sheet file per person) and the Time Sheet documentation
+/// (https://www.banana.ch/doc/en/node/10163, file rules https://www.banana.ch/doc/en/node/9966): tab separator, first
+/// line = NameXml, dates yyyy-MM-dd, UTF-8. Banana keeps one time sheet file per employee and year and its Journal has
+/// no employee column, so the file name carries the Klacks IdNumber (never a name). Klacks has no payroll role here:
+/// Banana does not calculate wages.
+/// UNVERIFIED pending a manual import test (docs/knowledge/banana-import-test-2026-12-11): the time notation Banana
+/// reads from a file (this formatter writes h:mm, e.g. 8:30, hours may exceed 24) and whether Data &gt; Import Rows
+/// fills the existing day rows of the Journal or appends new ones. The notation lives in FormatTime only.
+/// Mapping: worked hours go to TimeWork1 and surcharges (time, never money) to TimeSurchargeManual; neither needs a
+/// wage type. An absence goes to the column named by the WageType of its entry in config.AbsenceMappingJson
+/// ({"&lt;absenceId&gt;":{"WageType":"Sick|Holiday|Service|Other"}}, case-insensitive). Protected and total columns
+/// and TimeDayType are not written; a public holiday is a day type in Banana, not an absence.
+/// Skip accounting: an absence without id, without mapping or with a WageType that names no Banana column counts as
+/// SkippedAbsenceCount; a day-based entry (on-call duty) has no Banana column and counts as
+/// SkippedUnsupportedUnitCount; an unknown entry kind counts as SkippedUnsupportedKindCount. The only text written is
+/// the fixed Notes value, so the file carries no user-entered text. RecordCount is the number of date lines.
 /// </remarks>
 using System.Globalization;
+using System.IO.Compression;
 using System.Text;
 using Klacks.Api.Application.Constants;
 using Klacks.Api.Domain.Constants;
+using Klacks.Api.Domain.Enums;
 using Klacks.Api.Domain.Interfaces.Exports;
-using Klacks.Api.Domain.Models.Exports;
+using Klacks.Api.Domain.Models.Exports.Payroll;
 
 namespace Klacks.Api.Infrastructure.Services.Exports;
 
-public class BananaChExportFormatter : IExportFormatter
+public class BananaChExportFormatter : IPayrollExportFormatter
 {
-    private const string Separator = "\t";
+    private const string Delimiter = "\t";
     private const string LineEnding = "\n";
-    private const string AmountFormat = "F2";
-    private const int AmountDecimalPlaces = 2;
-    private const string TextReplacement = " ";
-    private const string DoubleQuote = "\"";
-    private const string SingleQuote = "'";
-    private const string PlaceholderWagesAccount = "5000";
-    private const string PlaceholderPayablesAccount = "2210";
+    private const string EmptyField = "";
+    private const string NotesValue = "Klacks";
+    private const string TimeFormat = "{0}{1}:{2:D2}";
+    private const string NegativeSign = "-";
+    private const int MinutesPerHour = 60;
+    private const string ZipEntryNamePattern = "banana-timesheet-{0}-{1}.txt";
+    private const string DuplicateEntrySuffixPattern = "{0}_{1}";
+    private const int FirstDuplicateSuffix = 2;
+    private const string YearFormat = "D4";
+
+    private const int WorkColumn = 0;
+    private const int SurchargeColumn = 1;
+    private const int SickColumn = 2;
+    private const int HolidayColumn = 3;
+    private const int ServiceColumn = 4;
+    private const int OtherColumn = 5;
+    private const int TimeColumnCount = 6;
+
+    private static readonly string[] HeaderColumns =
+    [
+        "Date",
+        "TimeWork1",
+        "TimeSurchargeManual",
+        "TimeAbsenceSick",
+        "TimeAbsenceHoliday",
+        "TimeAbsenceService",
+        "TimeAbsenceOther",
+        "Notes",
+    ];
+
+    private static readonly IReadOnlyDictionary<string, int> AbsenceColumnByWageType =
+        new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+        {
+            [PayrollExportConstants.BananaAbsenceSick] = SickColumn,
+            [PayrollExportConstants.BananaAbsenceHoliday] = HolidayColumn,
+            [PayrollExportConstants.BananaAbsenceService] = ServiceColumn,
+            [PayrollExportConstants.BananaAbsenceOther] = OtherColumn,
+        };
 
     private static readonly UTF8Encoding Utf8WithoutBom = new(encoderShouldEmitUTF8Identifier: false);
 
-    private static readonly string[] ColumnHeaders =
+    public string FormatKey => PayrollExportConstants.FormatKeyBananaCh;
+
+    public string ContentType => PayrollExportConstants.ContentTypeZip;
+
+    public string FileExtension => PayrollExportConstants.FileExtensionZip;
+
+    public PayrollExportResult Format(PayrollExportData data, PayrollExportGroupConfig config)
     {
-        "Date",
-        "Doc",
-        "DocOriginal",
-        "Description",
-        "AccountDebit",
-        "AccountCredit",
-        "Amount",
-    };
-
-    public string FormatKey => ExportConstants.FormatBananaCh;
-
-    public string ContentType => ExportConstants.ContentTypeOctetStream;
-
-    public string FileExtension => ".txt";
-
-    public byte[] Format(OrderExportData data, ExportOptions options)
-    {
-        var sb = new StringBuilder();
-        sb.Append(string.Join(Separator, ColumnHeaders));
-        sb.Append(LineEnding);
-
-        var documentNumber = 1;
-
-        foreach (var order in data.Orders)
+        if (data.Employees.Count == 0)
         {
-            var reference = order.ExternalOrderReference;
+            return new PayrollExportResult { Content = [] };
+        }
 
-            foreach (var work in order.WorkEntries)
+        var counter = new PayrollExportSkipCounter();
+        var absenceMapping = PayrollAbsenceMappingParser.Parse<PayrollAbsenceMapping>(config.AbsenceMappingJson, counter);
+        var recordCount = 0;
+
+        using var memoryStream = new MemoryStream();
+
+        using (var archive = new ZipArchive(memoryStream, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            var usedEntryNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var employee in data.Employees)
             {
-                var totalAmount = OrderWorkHours.BillableHours(work);
+                var days = CollectDays(employee, absenceMapping, counter);
 
-                AppendRow(
-                    sb,
-                    work.WorkDate,
-                    documentNumber,
-                    reference,
-                    $"{work.EmployeeName} - {order.OrderName}",
-                    PlaceholderWagesAccount,
-                    PlaceholderPayablesAccount,
-                    totalAmount);
-                documentNumber++;
+                foreach (var year in days.Keys.Select(d => d.Year).Distinct().Order())
+                {
+                    var rows = days.Where(d => d.Key.Year == year).OrderBy(d => d.Key).ToList();
+                    var entryName = BuildEntryName(employee, year, usedEntryNames);
+                    WriteZipEntry(archive, entryName, Utf8WithoutBom.GetBytes(BuildFile(rows)));
+                    recordCount += rows.Count;
+                }
             }
         }
 
-        return Utf8WithoutBom.GetBytes(sb.ToString());
+        return counter.ToResult(memoryStream.ToArray(), recordCount);
     }
 
-    private static void AppendRow(
-        StringBuilder sb,
-        DateOnly bookingDate,
-        int documentNumber,
-        string? reference,
-        string description,
-        string debitAccount,
-        string creditAccount,
-        decimal amount)
+    private static SortedDictionary<DateOnly, decimal?[]> CollectDays(
+        PayrollEmployee employee,
+        Dictionary<string, PayrollAbsenceMapping> absenceMapping,
+        PayrollExportSkipCounter counter)
     {
-        sb.Append(string.Join(
-            Separator,
-            bookingDate.ToString(DateTimeFormats.IsoDate, CultureInfo.InvariantCulture),
-            documentNumber.ToString(CultureInfo.InvariantCulture),
-            Sanitize(reference ?? string.Empty),
-            Sanitize(description),
-            debitAccount,
-            creditAccount,
-            FormatAmount(amount)));
+        var days = new SortedDictionary<DateOnly, decimal?[]>();
+
+        foreach (var entry in employee.Entries)
+        {
+            var column = ResolveColumn(entry, absenceMapping, counter);
+            if (column is null)
+            {
+                continue;
+            }
+
+            if (!days.TryGetValue(entry.Date, out var values))
+            {
+                values = new decimal?[TimeColumnCount];
+                days[entry.Date] = values;
+            }
+
+            values[column.Value] = (values[column.Value] ?? 0m) + entry.Quantity;
+            counter.Emitted++;
+        }
+
+        return days;
+    }
+
+    private static int? ResolveColumn(
+        PayrollDayEntry entry,
+        Dictionary<string, PayrollAbsenceMapping> absenceMapping,
+        PayrollExportSkipCounter counter)
+    {
+        switch (entry.Kind)
+        {
+            case PayrollEntryKind.WorkHours when entry.Unit != PayrollQuantityUnit.Hours:
+            case PayrollEntryKind.Surcharge when entry.Unit != PayrollQuantityUnit.Hours:
+                counter.UnsupportedUnits++;
+                return null;
+
+            case PayrollEntryKind.WorkHours:
+                return WorkColumn;
+
+            case PayrollEntryKind.Surcharge:
+                return SurchargeColumn;
+
+            case PayrollEntryKind.Absence:
+                var key = entry.AbsenceId?.ToString();
+                var wageType = key != null && absenceMapping.TryGetValue(key, out var mapping)
+                    ? mapping?.WageType?.Trim()
+                    : null;
+                if (string.IsNullOrEmpty(wageType) || !AbsenceColumnByWageType.TryGetValue(wageType, out var column))
+                {
+                    counter.UnmappedAbsences++;
+                    return null;
+                }
+
+                if (entry.Unit != PayrollQuantityUnit.Hours)
+                {
+                    counter.UnsupportedUnits++;
+                    return null;
+                }
+
+                return column;
+
+            default:
+                counter.UnsupportedKinds++;
+                return null;
+        }
+    }
+
+    private static string BuildFile(List<KeyValuePair<DateOnly, decimal?[]>> rows)
+    {
+        var sb = new StringBuilder();
+        AppendLine(sb, HeaderColumns);
+
+        foreach (var (date, values) in rows)
+        {
+            var fields = new string[HeaderColumns.Length];
+            fields[0] = date.ToString(DateTimeFormats.IsoDate, CultureInfo.InvariantCulture);
+
+            for (var column = 0; column < TimeColumnCount; column++)
+            {
+                fields[column + 1] = values[column] is { } hours ? FormatTime(hours) : EmptyField;
+            }
+
+            fields[^1] = NotesValue;
+            AppendLine(sb, fields);
+        }
+
+        return sb.ToString();
+    }
+
+    private static void AppendLine(StringBuilder sb, string[] fields)
+    {
+        sb.Append(string.Join(Delimiter, fields));
         sb.Append(LineEnding);
     }
 
-    private static string FormatAmount(decimal amount)
+    internal static string FormatTime(decimal hours)
     {
-        var rounded = Math.Round(amount, AmountDecimalPlaces, MidpointRounding.AwayFromZero);
-        var normalized = rounded == 0m ? 0m : rounded;
-        return normalized.ToString(AmountFormat, CultureInfo.InvariantCulture);
+        var totalMinutes = (long)Math.Round(hours * MinutesPerHour, MidpointRounding.AwayFromZero);
+        var sign = totalMinutes < 0 ? NegativeSign : EmptyField;
+        var absoluteMinutes = Math.Abs(totalMinutes);
+        return string.Format(
+            CultureInfo.InvariantCulture,
+            TimeFormat,
+            sign,
+            absoluteMinutes / MinutesPerHour,
+            absoluteMinutes % MinutesPerHour);
     }
 
-    private static string Sanitize(string value)
+    private static string BuildEntryName(PayrollEmployee employee, int year, HashSet<string> usedEntryNames)
     {
-        var sanitized = value
-            .Replace("\r\n", TextReplacement)
-            .Replace(Separator, TextReplacement)
-            .Replace("\r", TextReplacement)
-            .Replace("\n", TextReplacement)
-            .Replace(DoubleQuote, SingleQuote);
+        var idNumber = employee.IdNumber.ToString(CultureInfo.InvariantCulture);
+        var yearText = year.ToString(YearFormat, CultureInfo.InvariantCulture);
+        var entryName = string.Format(CultureInfo.InvariantCulture, ZipEntryNamePattern, idNumber, yearText);
 
-        return CsvFormulaGuard.Neutralize(sanitized);
+        var suffix = FirstDuplicateSuffix;
+        while (!usedEntryNames.Add(entryName))
+        {
+            var suffixedId = string.Format(CultureInfo.InvariantCulture, DuplicateEntrySuffixPattern, idNumber, suffix);
+            entryName = string.Format(CultureInfo.InvariantCulture, ZipEntryNamePattern, suffixedId, yearText);
+            suffix++;
+        }
+
+        return entryName;
+    }
+
+    private static void WriteZipEntry(ZipArchive archive, string entryName, byte[] content)
+    {
+        var entry = archive.CreateEntry(entryName, CompressionLevel.Optimal);
+        using var entryStream = entry.Open();
+        entryStream.Write(content, 0, content.Length);
     }
 }

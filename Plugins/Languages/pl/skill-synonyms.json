@@ -1295,6 +1295,13 @@
     "czy dane osobowe są wysyłane do openai",
     "czy można wyłączyć pseudonimizację"
   ],
+  "explain_klara_payroll_connector": [
+    "wyślij godziny płacowe do klara",
+    "konektor płac klara",
+    "dlaczego wiersz klara jest zablokowany",
+    "wysyłka klara niepewna",
+    "klucz api klara"
+  ],
   "explain_scenario_variant_keys": [
     "czym jest klucz w scenariuszu",
     "planowanie niewiążących zmian",

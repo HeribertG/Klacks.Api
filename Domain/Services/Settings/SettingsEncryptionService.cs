@@ -23,7 +23,8 @@ public class SettingsEncryptionService : ISettingsEncryptionService
         "ASSISTANT_TTS_API_KEY_OPENAI",
         "ASSISTANT_TTS_API_KEY_ELEVENLABS",
         "ASSISTANT_TTS_API_KEY_GOOGLE",
-        "WEB_SEARCH_API_KEY"
+        "WEB_SEARCH_API_KEY",
+        "KLARA_API_KEY"
     };
 
     private static readonly HashSet<string> ServerOnlySettingTypes = new(StringComparer.OrdinalIgnoreCase)
@@ -39,7 +40,8 @@ public class SettingsEncryptionService : ISettingsEncryptionService
         "ASSISTANT_TTS_API_KEY_OPENAI",
         "ASSISTANT_TTS_API_KEY_ELEVENLABS",
         "ASSISTANT_TTS_API_KEY_GOOGLE",
-        "WEB_SEARCH_API_KEY"
+        "WEB_SEARCH_API_KEY",
+        "KLARA_API_KEY"
     };
 
     public bool IsServerOnlySettingType(string type)

@@ -80,6 +80,10 @@ namespace Klacks.Api.Application.Constants
         public const string INBOUND_CLARIFICATION_ENABLED = "INBOUND_CLARIFICATION_ENABLED";
 
         public const string DEEPL_API_KEY = "DEEPL_API_KEY";
+
+        public const string KLARA_API_KEY = "KLARA_API_KEY";
+        public const string KLARA_EMPLOYEE_NUMBER_FIELD = "KLARA_EMPLOYEE_NUMBER_FIELD";
+        public const string KLARA_WAGE_TYPE_MAPPING = "KLARA_WAGE_TYPE_MAPPING";
         public const string OPENROUTESERVICE_API_KEY = SettingKeys.OpenRouteServiceApiKey;
 
         public const string ROUTE_MIN_TRAVEL_TIME_BY_CAR = SettingKeys.RouteMinTravelTimeByCar;

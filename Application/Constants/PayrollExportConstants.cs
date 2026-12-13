@@ -34,6 +34,16 @@ public static class PayrollExportConstants
 
     public const string FormatKeyLogoBordroTr = "logo-bordro-tr";
 
+    public const string FormatKeyBananaCh = "banana-ch";
+
+    public const string BananaAbsenceSick = "Sick";
+
+    public const string BananaAbsenceHoliday = "Holiday";
+
+    public const string BananaAbsenceService = "Service";
+
+    public const string BananaAbsenceOther = "Other";
+
     public const string DefaultDelimiter = ";";
 
     public const string DefaultEncoding = "windows-1252";

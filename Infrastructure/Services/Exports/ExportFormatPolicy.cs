@@ -4,7 +4,7 @@
 /// Resolves the combined order+payroll export format catalog from the registered formatters of
 /// both families and the ENABLED_EXPORT_FORMATS setting. Fixed formats are always enabled; when
 /// no setting exists yet, every optional format (order or payroll) is treated as enabled to
-/// preserve prior behaviour.
+/// preserve prior behaviour. Each entry carries its live-verified flag from ExportVerificationConstants.
 /// </summary>
 using Klacks.Api.Application.Constants;
 using Klacks.Api.Application.DTOs.Exports;
@@ -56,7 +56,8 @@ public class ExportFormatPolicy : IExportFormatPolicy
             Fixed = IsFixed(key),
             Enabled = IsFixed(key) || enabledOptional.Contains(key),
             Family = family,
-            Brand = BrandByKey.TryGetValue(key, out var brand) ? brand : key
+            Brand = BrandByKey.TryGetValue(key, out var brand) ? brand : key,
+            LiveVerified = ExportVerificationConstants.IsLiveVerified(key)
         };
 
     public async Task<bool> IsEnabledAsync(string formatKey, CancellationToken cancellationToken)

@@ -1287,6 +1287,13 @@
     "worden persoonsgegevens naar openai gestuurd",
     "kan pseudonimisering worden uitgezet"
   ],
+  "explain_klara_payroll_connector": [
+    "loonuren naar klara sturen",
+    "klara loonkoppeling",
+    "waarom is de klara-regel geblokkeerd",
+    "klara verzending onzeker",
+    "klara api-sleutel"
+  ],
   "explain_scenario_variant_keys": [
     "wat is een sleutel in een scenario",
     "niet-bindende diensten plannen",

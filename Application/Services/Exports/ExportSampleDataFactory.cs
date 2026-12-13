@@ -7,7 +7,8 @@
 /// The payroll sample config uses the common absence mapping shape {"&lt;absenceId&gt;":{"WageType":"2000",
 /// "Ausfallschluessel":"K"}} that every payroll formatter accepts (Merit Palk, PAXml and POHODA read WageType when
 /// their format-specific value is absent), so every payroll golden file contains the sample absence row. "2000" is
-/// numeric (valid as an Abacus PayrollType) and not a PAXml tidkod, so PAXml writes it as a lonetrans.
+/// numeric (valid as an Abacus PayrollType) and not a PAXml tidkod, so PAXml writes it as a lonetrans. Banana maps an
+/// absence to a Time Sheet column by name, so its sample mapping uses the column "Holiday" instead of "2000".
 /// </summary>
 using Klacks.Api.Application.Constants;
 using Klacks.Api.Domain.Enums;
@@ -23,6 +24,7 @@ public static class ExportSampleDataFactory
     private const string LogoSampleBaseWageCode = "01013";
     private const string LogoSampleSurchargeWageCode = "02013";
     private const string LogoSampleAbsenceWageCode = "01023";
+    private const string SampleAbsenceWageType = "2000";
 
     public static readonly Guid SampleAbsenceId = Guid.Parse("a2000000-0000-4000-8000-000000000002");
 
@@ -136,6 +138,12 @@ public static class ExportSampleDataFactory
     public static PayrollExportGroupConfig CreatePayrollSampleConfig(string targetSystem)
     {
         var isLogoBordro = targetSystem == PayrollExportConstants.FormatKeyLogoBordroTr;
+        var absenceWageType = targetSystem switch
+        {
+            PayrollExportConstants.FormatKeyLogoBordroTr => LogoSampleAbsenceWageCode,
+            PayrollExportConstants.FormatKeyBananaCh => PayrollExportConstants.BananaAbsenceHoliday,
+            _ => SampleAbsenceWageType,
+        };
 
         return new PayrollExportGroupConfig
         {
@@ -144,7 +152,7 @@ public static class ExportSampleDataFactory
             Encoding = PayrollExportConstants.DefaultEncoding,
             BaseWageType = isLogoBordro ? LogoSampleBaseWageCode : "1000",
             SurchargeWageType = isLogoBordro ? LogoSampleSurchargeWageCode : "1010",
-            AbsenceMappingJson = "{\"" + SampleAbsenceId + "\":{\"WageType\":\"" + (isLogoBordro ? LogoSampleAbsenceWageCode : "2000") + "\",\"Ausfallschluessel\":\"K\"}}",
+            AbsenceMappingJson = "{\"" + SampleAbsenceId + "\":{\"WageType\":\"" + absenceWageType + "\",\"Ausfallschluessel\":\"K\"}}",
         };
     }
 

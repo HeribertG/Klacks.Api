@@ -2,7 +2,7 @@
 
 /// <summary>
 /// Builds the override catalog for the settings card: every override-capable format key with its
-/// family, the whitelisted patch keys, and the stored override row (if any), plus the current app
+/// family, the whitelisted patch keys, the stored override row (if any) and its live-verified flag, plus the current app
 /// version so the UI can flag overrides created under an older release.
 /// </summary>
 using Klacks.Api.Application.Constants;
@@ -40,6 +40,7 @@ public class ListExportFormatOverridesQueryHandler : IRequestHandler<ListExportF
                 Family = f.Family,
                 AllowedKeys = ExportOverrideConstants.KeysForFamily(f.Family),
                 Override = overrides.TryGetValue(f.FormatKey, out var entry) ? ToResource(entry) : null,
+                LiveVerified = ExportVerificationConstants.IsLiveVerified(f.FormatKey),
             })
             .ToList();
 

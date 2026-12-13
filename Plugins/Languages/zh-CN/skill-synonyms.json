@@ -1260,6 +1260,13 @@
     "个人数据会发送给openai吗",
     "可以关闭假名化吗"
   ],
+  "explain_klara_payroll_connector": [
+    "把薪资工时发送到klara",
+    "klara薪资连接器",
+    "为什么klara的行被阻止",
+    "klara发送结果不确定",
+    "klara api密钥"
+  ],
   "explain_scenario_variant_keys": [
     "场景中的键是什么",
     "规划非约束性班次",

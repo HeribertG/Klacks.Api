@@ -1272,6 +1272,13 @@
     "se trimit date personale către openai",
     "se poate dezactiva pseudonimizarea"
   ],
+  "explain_klara_payroll_connector": [
+    "trimite orele de salarizare către klara",
+    "conector salarizare klara",
+    "de ce este blocată linia klara",
+    "trimitere klara incertă",
+    "cheie api klara"
+  ],
   "explain_scenario_variant_keys": [
     "ce este o cheie în scenariu",
     "planificarea turelor neobligatorii",

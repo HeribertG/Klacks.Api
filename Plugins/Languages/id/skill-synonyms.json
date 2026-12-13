@@ -1271,6 +1271,13 @@
     "apakah data pribadi dikirim ke openai",
     "bisakah pseudonimisasi dimatikan"
   ],
+  "explain_klara_payroll_connector": [
+    "kirim jam gaji ke klara",
+    "konektor gaji klara",
+    "mengapa baris klara diblokir",
+    "pengiriman klara belum pasti",
+    "kunci api klara"
+  ],
   "explain_scenario_variant_keys": [
     "apa itu kunci dalam skenario",
     "merencanakan shift yang tidak mengikat",

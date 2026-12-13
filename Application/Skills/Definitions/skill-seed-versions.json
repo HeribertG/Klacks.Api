@@ -705,8 +705,8 @@
       "hash": "BD378547A2550D22525AC1966F42C0872427B5ED7233D1282D033F5609290C97"
     },
     "explain_export_formats_model": {
-      "version": 7,
-      "hash": "A53387EE2551232B20F32FEF481DD43FEFA1BA7955B6C0974FE8E685398D7DB0"
+      "version": 8,
+      "hash": "A241C9C5927D7CEA9B6772B106601CDF776604B45E6814A1A1FD206FEE02BC1D"
     },
     "explain_final_vs_correctable": {
       "version": 1,
@@ -767,6 +767,10 @@
     "explain_klacksy_speech_setup": {
       "version": 7,
       "hash": "997BF9949480ACB22F60E667A963DB4135D0622B287F0B610DA968C702F927C8"
+    },
+    "explain_klara_payroll_connector": {
+      "version": 1,
+      "hash": "1248EEC558FA3C263D8CE8E866EC12709D2F6C1FA61A6BA54E81774BE207B5D8"
     },
     "explain_legal_entity_rule": {
       "version": 5,

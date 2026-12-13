@@ -1295,6 +1295,13 @@
     "odesílají se osobní údaje do openai",
     "lze pseudonymizaci vypnout"
   ],
+  "explain_klara_payroll_connector": [
+    "odeslat mzdové hodiny do klara",
+    "mzdový konektor klara",
+    "proč je řádek klara zablokovaný",
+    "klara odeslání nejisté",
+    "klara klíč api"
+  ],
   "explain_scenario_variant_keys": [
     "co je klíč ve scénáři",
     "plánovat nezávazné směny",

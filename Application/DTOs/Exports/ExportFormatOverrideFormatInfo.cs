@@ -11,4 +11,6 @@ public class ExportFormatOverrideFormatInfo
     public IReadOnlyList<string> AllowedKeys { get; set; } = [];
 
     public ExportFormatOverrideResource? Override { get; set; }
+
+    public bool LiveVerified { get; set; }
 }

@@ -1293,6 +1293,13 @@
     "os dados pessoais são enviados para a openai",
     "é possível desativar a pseudonimização"
   ],
+  "explain_klara_payroll_connector": [
+    "enviar horas da folha de salários para a klara",
+    "conector de folha de salários klara",
+    "porque está a linha da klara bloqueada",
+    "envio klara incerto",
+    "chave api da klara"
+  ],
   "explain_scenario_variant_keys": [
     "o que é uma chave no cenário",
     "planear turnos não vinculativos",

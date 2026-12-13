@@ -1256,6 +1256,13 @@
     "개인정보가 openai로 전송되나요",
     "가명 처리를 끌 수 있나요"
   ],
+  "explain_klara_payroll_connector": [
+    "klara에 급여 시간 보내기",
+    "klara 급여 커넥터",
+    "klara 줄이 차단된 이유",
+    "klara 전송 불확실",
+    "klara api 키"
+  ],
   "explain_scenario_variant_keys": [
     "시나리오의 키란 무엇인가요",
     "확정되지 않은 근무 계획하기",

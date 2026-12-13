@@ -1276,6 +1276,13 @@
     "skickas personuppgifter till openai",
     "kan pseudonymisering stängas av"
   ],
+  "explain_klara_payroll_connector": [
+    "skicka lönetimmar till klara",
+    "klara löneanslutning",
+    "varför är klara-raden blockerad",
+    "klara sändning osäker",
+    "klara api-nyckel"
+  ],
   "explain_scenario_variant_keys": [
     "vad är en nyckel i ett scenario",
     "planera icke-bindande pass",

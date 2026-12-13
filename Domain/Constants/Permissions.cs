@@ -59,6 +59,14 @@ public static class Permissions
     /// </summary>
     public const string CanManageAccessTokens = "CanManageAccessTokens";
 
+    /// <summary>
+    /// Configures the KLARA payroll connector and sends payroll quantities into the real KLARA payslips. Admin only
+    /// (lead decision 2026-12-12 under the owner's build decision): it is the first outgoing payroll path, it sends
+    /// personnel data to a third party and every item lands at once in a real payroll that Klacks cannot read back.
+    /// Kept as its own narrow right, so it can be delegated later without touching its call sites.
+    /// </summary>
+    public const string CanSendPayrollToKlara = "CanSendPayrollToKlara";
+
     private static readonly string[] PlannerFloorPermissions =
     [
         CanViewClients, CanViewGroups, CanViewContracts, CanViewShifts,
@@ -85,7 +93,7 @@ public static class Permissions
     /// The one exception in the group structure (owner decision 2026-11-08): the supervisor creates subgroups and
     /// changes name, description and validity of the groups below the roots of the visible subtree (CanEditSubgroups).
     /// Personal access tokens and connecting external AI tools (CanManageAccessTokens) are Admin only since the owner
-    /// decision of 2026-11-22.
+    /// decision of 2026-11-22. The KLARA payroll connector (CanSendPayrollToKlara) is Admin only.
     /// </summary>
     /// <param name="role">The role name, typically one role claim of the caller</param>
     public static IReadOnlyList<string> GetPermissionsForRole(string role)
@@ -101,7 +109,7 @@ public static class Permissions
                 CanViewSchedule, CanEditSchedule, CanPlan,
                 CanViewSettings, CanEditSettings,
                 CanUseAssistant, CanEditClientNotes,
-                CanManageAutomation, CanManageAccessTokens
+                CanManageAutomation, CanManageAccessTokens, CanSendPayrollToKlara
             },
             Roles.Authorised => new[]
             {

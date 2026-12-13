@@ -30,10 +30,10 @@ triggerKeywords:
     - payroll export
     - accounting handover
 synonyms:
-  de: [exportformat, export-formate, lohnexport, buchungsstapel, fibu-export, trennzeichen ändern, zeichensatz, export korrektur, welches format für unser lohnprogramm]
-  en: [export format, payroll export, accounting export, change delimiter, encoding, export correction, which format for our payroll system]
-  fr: [format d export, export de paie, export comptable, changer le séparateur, encodage, correction d export]
-  it: [formato di esportazione, esportazione paghe, esportazione contabile, cambiare separatore, codifica, correzione esportazione]
+  de: [exportformat, export-formate, lohnexport, buchungsstapel, fibu-export, trennzeichen ändern, zeichensatz, export korrektur, welches format für unser lohnprogramm, banana, zeiterfassung]
+  en: [export format, payroll export, accounting export, change delimiter, encoding, export correction, which format for our payroll system, banana, time sheet]
+  fr: [format d export, export de paie, export comptable, changer le séparateur, encodage, correction d export, banana]
+  it: [formato di esportazione, esportazione paghe, esportazione contabile, cambiare separatore, codifica, correzione esportazione, banana]
 ---
 
 # Export formats — handing data to an outside system
@@ -91,6 +91,20 @@ switch for whether it is active. **Download the preview first** — it produces 
 correction applied. A faulty correction is reported plainly in the preview, whereas during a real
 export it is skipped and the export runs with the defaults.
 
+### Banana (Switzerland)
+
+Banana is a **payroll-side format for Banana's time sheet**, not a bookkeeping file. Banana
+does no payroll; its support pointed hours from Klacks to the time sheet, one file per person. The export
+is therefore a ZIP with one tab-separated file per employee and calendar year, named only from the
+personnel number and the year. Each date gets one line: worked hours, surcharges (as time) and the
+absence hours in one of Banana's four absence columns (sick, holiday, service, other). Worked hours and
+surcharges need no wage key. Which absence kind goes into which column is set in a correction for the
+Banana format: under the absence mapping, each absence kind's id gets the value `Sick`, `Holiday`,
+`Service` or `Other`; `list_absence_types` lists the absence kinds with their ids. An absence without such a value, and on-call days counted in days, are left out
+and reported as not written. The file is built from Banana's documentation; an import into Banana has
+**not been confirmed yet**, nor which time notation Banana reads (Klacks writes hours:minutes, e.g. 8:30)
+or whether it fills the existing day lines. Run a trial import first.
+
 <!-- level:effects -->
 
 ## Stage 3 — What actually happens
@@ -105,6 +119,19 @@ export it is skipped and the export runs with the defaults.
 **Where a correction takes effect** — bookkeeping exports, range exports, employee-hours exports
 and the manual payroll export, which applies the correction of the chosen payroll format on top of
 the installation-wide payroll settings.
+
+**No export format is live-verified yet.** None of the formats has been imported into its real target
+program so far; each one is built from the vendor's documentation (or is Klacks' own plain format).
+Wherever a format is chosen — the three export tabs on the period-closing page, the format card and
+the correction card in the settings — a warning says so (en: "This export has never been checked with
+a real import into the target program. Please check the file before its first productive use."), and
+the format card marks each such format (en: "not live verified"). The warning only informs; the export still runs. A format loses the warning only once a
+real import into the target program is documented. This holds in particular for **KLARA** and
+**Banana**: neither has been tested against the real program. Advise a trial import with a small
+period, and a check of the file, before the first productive use.
+
+**Banana's time sheet file is not confirmed yet.** No import into Banana has been tested; run a trial
+import before relying on it (see the Banana section above).
 
 **The version note is a hint, not a barrier.** A correction records the version it was saved under,
 and the card warns when the application has moved on. Nothing is blocked — an old correction keeps
@@ -123,3 +150,5 @@ correction clears the warning without changing anything.
 - "Nach dem Periodenabschluss fehlt die Lohndatei."
 - "Warum wirkt meine Korrektur beim Download nicht?"
 - "Can we export as plain CSV?"
+- "Warum steht beim Export 'noch nie mit einem echten Import geprüft'?"
+- "Is the KLARA or Banana export tested?"

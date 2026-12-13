@@ -1266,6 +1266,13 @@
     "個人データはopenaiに送信されますか",
     "仮名化を無効にできますか"
   ],
+  "explain_klara_payroll_connector": [
+    "klaraに給与の時間を送信",
+    "klara給与コネクタ",
+    "klaraの行がブロックされる理由",
+    "klara送信が不確定",
+    "klara apiキー"
+  ],
   "explain_scenario_variant_keys": [
     "シナリオのキーとは何か",
     "確定していないシフトを計画する",

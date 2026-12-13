@@ -1267,6 +1267,13 @@
     "lähetetäänkö henkilötietoja openai:lle",
     "voiko pseudonymisoinnin poistaa käytöstä"
   ],
+  "explain_klara_payroll_connector": [
+    "lähetä palkkatunnit klaraan",
+    "klara palkkaliitäntä",
+    "miksi klara-rivi on estetty",
+    "klara lähetys epävarma",
+    "klara api-avain"
+  ],
   "explain_scenario_variant_keys": [
     "mikä on avain skenaariossa",
     "suunnittele ei-sitovia vuoroja",
