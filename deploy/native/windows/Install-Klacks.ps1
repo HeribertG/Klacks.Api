@@ -73,8 +73,9 @@ $ReadyMarker = 'READY'
 $SecretsFileName = 'secrets.json'
 $LocalSystemSid = 'S-1-5-18'
 $AdministratorsSid = 'S-1-5-32-544'
-# pg_ctl register runs PostgreSQL as NT AUTHORITY\NetworkService unless an account is given.
+# pg_ctl register without -U runs the service as LocalSystem, so the account is always passed; it owns the PostgreSQL data.
 $NetworkServiceSid = 'S-1-5-20'
+$NetworkServiceAccount = 'NT AUTHORITY\NetworkService'
 $AuthenticatedUsersSid = 'S-1-5-11'
 # Host filtering against DNS rebinding: the browser only ever reaches the PC itself (LAN access is Phase 6b).
 $AllowedHosts = 'localhost;127.0.0.1'
@@ -580,7 +581,16 @@ if ($NoServices) {
 else {
     if (-not (Get-Service -Name $PostgresServiceName -ErrorAction SilentlyContinue)) {
         Write-Step "Registering service $PostgresServiceName"
-        Invoke-Native $pgCtl @('register', '-N', $PostgresServiceName, '-D', $pgData, '-S', 'auto', '-w')
+        Invoke-Native $pgCtl @('register', '-N', $PostgresServiceName, '-U', $NetworkServiceAccount, '-D', $pgData, '-S', 'auto', '-w')
+    }
+    # Installations registered before the account was passed run PostgreSQL as LocalSystem. The data directory above
+    # already grants NetworkService; Klacks (which depends on the service) is stopped with it and started again in step 6.
+    # No password argument: Windows PowerShell 5.1 drops empty native arguments and built-in accounts need none.
+    $postgresAccount = (Get-CimInstance -ClassName Win32_Service -Filter "Name='$PostgresServiceName'").StartName
+    if ($postgresAccount -ne $NetworkServiceAccount) {
+        Write-Step "Moving service $PostgresServiceName from $postgresAccount to $NetworkServiceAccount"
+        Stop-Service -Name $PostgresServiceName -Force -ErrorAction SilentlyContinue
+        Invoke-Native 'sc.exe' @('config', $PostgresServiceName, 'obj=', $NetworkServiceAccount) | Out-Null
     }
     Start-Service -Name $PostgresServiceName
 }

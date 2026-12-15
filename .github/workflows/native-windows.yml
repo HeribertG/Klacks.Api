@@ -713,6 +713,9 @@ jobs:
           if ($stt.Status -ne 'Stopped') { throw "Service KlacksStt is $($stt.Status), expected Stopped." }
           $sttAccount = (Get-CimInstance Win32_Service -Filter "Name='KlacksStt'").StartName
           if ($sttAccount -ne 'NT SERVICE\KlacksStt') { throw "Service KlacksStt runs as $sttAccount, expected NT SERVICE\KlacksStt." }
+          # pg_ctl register without -U would leave PostgreSQL running as LocalSystem.
+          $postgresAccount = (Get-CimInstance Win32_Service -Filter "Name='KlacksPostgres'").StartName
+          if ($postgresAccount -ne 'NT AUTHORITY\NetworkService') { throw "Service KlacksPostgres runs as $postgresAccount, expected NT AUTHORITY\NetworkService." }
           $users = New-Object System.Security.Principal.SecurityIdentifier('S-1-5-32-545')
           foreach ($path in "$env:ProgramData\Klacks", "$env:ProgramData\Klacks\pgdata", "$env:ProgramData\Klacks\backups") {
             $open = (Get-Acl $path).Access | Where-Object { $_.IdentityReference.Translate([System.Security.Principal.SecurityIdentifier]) -eq $users }
