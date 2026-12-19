@@ -190,6 +190,21 @@ http {
         keepalive 32;
     }
 
+    # Product websites under cogiart.com. Both containers run outside this compose file (nginx:alpine,
+    # network apps_klacks_network, read-only bind mount /root/apps/<name>); "resolve" keeps the proxy
+    # starting when one of them is missing - those hosts then answer 502 instead of stopping Klacks.
+    upstream distill-website {
+        zone distill-website 64k;
+        server distill-website:80 resolve;
+        keepalive 8;
+    }
+
+    upstream pennino-website {
+        zone pennino-website 64k;
+        server pennino-website:80 resolve;
+        keepalive 8;
+    }
+
     upstream devknowledge-ui {
         zone devknowledge-ui 64k;
         server devknowledge-ui:80 resolve;
@@ -234,6 +249,68 @@ http {
         ssl_certificate_key /etc/letsencrypt/live/klacks-software.ch/privkey.pem;
 
         return 301 https://klacks-software.ch$request_uri;
+    }
+
+    # Distill website - static draft site, certificate lineage "cogiart.com" (webroot, renewed by certbot-renew)
+    server {
+        listen 443 ssl;
+        server_name distill.cogiart.com;
+
+        ssl_certificate /etc/letsencrypt/live/cogiart.com/fullchain.pem;
+        ssl_certificate_key /etc/letsencrypt/live/cogiart.com/privkey.pem;
+
+        # Repeated security headers: an add_header here drops everything inherited from the http level.
+        # The root page redirects with one inline script, hence 'unsafe-inline' for scripts.
+        # HSTS without includeSubDomains: cogiart.com hosts other app subdomains. X-Robots-Tag keeps the preview
+        # out of search engines for every file type (the pages also carry a noindex meta tag).
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "SAMEORIGIN" always;
+        add_header Strict-Transport-Security "max-age=31536000" always;
+        add_header X-Robots-Tag "noindex, nofollow" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        add_header Permissions-Policy "camera=(), display-capture=(), geolocation=(), microphone=(), payment=(), usb=()" always;
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self';" always;
+
+        location / {
+            proxy_pass http://distill-website;
+            proxy_http_version 1.1;
+            proxy_set_header Connection "";
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+        }
+    }
+
+    # Pennino website - static draft site, certificate lineage "cogiart.com" (webroot, renewed by certbot-renew)
+    server {
+        listen 443 ssl;
+        server_name pennino.cogiart.com;
+
+        ssl_certificate /etc/letsencrypt/live/cogiart.com/fullchain.pem;
+        ssl_certificate_key /etc/letsencrypt/live/cogiart.com/privkey.pem;
+
+        # Repeated security headers: an add_header here drops everything inherited from the http level.
+        # The root page redirects with one inline script, hence 'unsafe-inline' for scripts.
+        # HSTS without includeSubDomains: cogiart.com hosts other app subdomains. X-Robots-Tag keeps the preview
+        # out of search engines for every file type (the pages also carry a noindex meta tag).
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "SAMEORIGIN" always;
+        add_header Strict-Transport-Security "max-age=31536000" always;
+        add_header X-Robots-Tag "noindex, nofollow" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        add_header Permissions-Policy "camera=(), display-capture=(), geolocation=(), microphone=(), payment=(), usb=()" always;
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self';" always;
+
+        location / {
+            proxy_pass http://pennino-website;
+            proxy_http_version 1.1;
+            proxy_set_header Connection "";
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+        }
     }
 
     # Marketing - HTTPS Port 443 (root domain)
@@ -698,7 +775,7 @@ http {
     # HTTP Port 80 - ACME challenge + redirect to HTTPS
     server {
         listen 80;
-        server_name klacks-software.ch www.klacks-software.ch play.klacks-software.ch ${SERVER_IP};
+        server_name klacks-software.ch www.klacks-software.ch play.klacks-software.ch distill.cogiart.com pennino.cogiart.com ${SERVER_IP};
 
         # Let's Encrypt ACME HTTP-01 challenge — must be served on plain HTTP
         # so certbot can validate domain ownership during renewal.
