@@ -76,6 +76,13 @@ Install the other option — that is the whole procedure. Installing Parakeet wh
 reverse) replaces the running engine. The switch button appears only once something
 is installed and a different option is selected.
 
+## Renewing an older Parakeet model
+
+An installation made before the middle of December 2026 may still hold the first, less accurate edition of
+the Parakeet model. It keeps working after an update; nothing is replaced on its own. To renew it, ask me
+to install Parakeet again: the current model is downloaded and replaces the old one, and the engine setting
+stays as it is. The card itself only shows "installed" and does not tell the two editions apart.
+
 ## Removing it
 
 Removing puts speech recognition **back to the browser** before the service is stopped, so dictation
